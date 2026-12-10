@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="{{ lang or 'en' }}" x-data>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Ahle Kitab · আহলে কিতাব — Warm Literary Bookstore{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237A2822'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='15' font-weight='bold' fill='%23DFBC75'%3EAK%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Ahle Kitab (আহলে কিতাব) — Curated Bangla & English literary bookstore with clothbound classics, contemporary fiction, Islamic heritage, and Look Inside reading previews." />
+
+  <!-- Google Fonts: Editorial Bilingual Pairing -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF6EE',
+            linen: '#F2EADF',
+            ivory: '#FFFDF9',
+            ink: '#1E1915',
+            umber: '#63574B',
+            oxblood: '#7A2822',
+            brass: '#B8893A',
+            sage: '#2D5A3C',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Warm Literary Styles -->
+  <link rel="stylesheet" href="/static/css/literary.css" />
+
+  <!-- HTMX & Alpine.js -->
+  <script src="https://unpkg.com/htmx.org@2.0.3" defer></script>
+  <script src="/static/js/store.js" defer></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FAF6EE] text-[#1E1915]">
+
+  <!-- Top Utility Ribbon -->
+  <div class="bg-[#1E1915] text-[#E9DFCE] text-xs border-b border-[#3A2F27] no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2 min-w-0 truncate">
+        <span class="text-[#DFBC75] shrink-0">✦</span>
+        <span class="sm:hidden truncate text-[11px]" x-text="$store.ak.t('Free delivery ৳1,500+ · Code: KITAB10', '১,৫০০৳+ ফ্রি ডেলিভারি · KITAB10')">
+          Free delivery ৳1,500+ · Code: KITAB10
+        </span>
+        <span class="hidden sm:inline truncate" x-text="$store.ak.t('Complimentary delivery on orders over ৳1,500 · Use code KITAB10 for 10% off', '১,৫০০৳+ অর্ডারে ফ্রি ডেলিভারি · ১০% ছাড়ে প্রোমো কোড: KITAB10')">
+          Complimentary delivery on orders over ৳1,500 · Use code KITAB10 for 10% off
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+        <a href="/track-order" class="hover:text-[#DFBC75] transition hidden sm:inline" x-text="$store.ak.t('Track Order', 'অর্ডার ট্র্যাক')">Track Order</a>
+
+        <!-- Bilingual Switcher Pill -->
+        <div class="inline-flex items-center bg-[#2E2620] rounded-full p-0.5 border border-[#463B32]">
+          <button
+            type="button"
+            @click="$store.ak.setLang('bn')"
+            class="px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] font-medium font-sans-bn transition"
+            :class="$store.ak.lang === 'bn' ? 'bg-[#DFBC75] text-[#1E1915] font-semibold' : 'text-[#D6C9B6] hover:text-white'"
+          >বাংলা</button>
+          <button
+            type="button"
+            @click="$store.ak.setLang('en')"
+            class="px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] font-medium transition"
+            :class="$store.ak.lang === 'en' ? 'bg-[#DFBC75] text-[#1E1915] font-semibold' : 'text-[#D6C9B6] hover:text-white'"
+          >EN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Editorial Header -->
+  <header class="sticky top-0 z-40 bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E3D8C5] no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+
+        <!-- Brand Wordmark -->
+        <a href="/" class="flex items-center gap-2 sm:gap-3 min-w-0 group">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#7A2822] text-[#FAF6EE] flex items-center justify-center shrink-0 shadow-sm border border-[#DFBC75]/40 group-hover:bg-[#5C1C17] transition">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
+            </svg>
+          </div>
+          <div class="leading-none min-w-0">
+            <div class="flex items-baseline gap-1.5 sm:gap-2 truncate">
+              <span class="font-serif-en text-xl sm:text-2xl font-bold tracking-tight text-[#1E1915]">Ahle Kitab</span>
+              <span class="font-serif-bn text-xs sm:text-base font-semibold text-[#7A2822] truncate">আহলে কিতাব</span>
+            </div>
+            <div class="hidden sm:block text-[10px] uppercase tracking-[0.2em] text-[#63574B] mt-0.5" x-text="$store.ak.t('Fine Books & Literary House', 'নির্বাচিত বইয়ের ভুবন')">
+              Fine Books &amp; Literary House
+            </div>
+          </div>
+        </a>
+
+        <!-- Live Predictive Bilingual Search (HTMX) -->
+        <div class="hidden md:block flex-1 max-w-md lg:max-w-lg relative" x-data="{ open: false }" @click.outside="open = false">
+          <form action="/books" method="get" class="relative">
+            <input
+              type="search"
+              name="q"
+              value="{{ request.query_params.get('q', '') }}"
+              autocomplete="off"
+              @focus="open = true"
+              @input="open = true"
+              hx-get="/api/search"
+              hx-trigger="input changed delay:220ms"
+              hx-target="#live-search-results"
+              :placeholder="$store.ak.t('Search by book title, author, বাংলা বা English...', 'বইয়ের নাম, লেখক বা বিষয় খুঁজুন (বাংলা / English)...')"
+              placeholder="Search by book title, author, বাংলা বা English..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FFFDF9] border border-[#D8CBB5] text-sm text-[#1E1915] placeholder-[#8A7D6F] focus:outline-none focus:border-[#7A2822] focus:ring-2 focus:ring-[#7A2822]/15 transition"
+            />
+            <svg class="w-4 h-4 text-[#63574B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+            </svg>
+          </form>
+          <div id="live-search-results" x-show="open" x-cloak class="absolute left-0 right-0 top-full mt-2 z-50"></div>
+        </div>
+
+        <!-- Right Action Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <!-- Wishlist Trigger -->
+          <button
+            type="button"
+            @click="$store.ak.wishlistOpen = true"
+            class="relative w-10 h-10 rounded-full hover:bg-[#F2EADF] text-[#1E1915] flex items-center justify-center transition"
+            :title="$store.ak.t('Reading List', 'পছন্দের তালিকা')"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/>
+            </svg>
+            <span
+              x-show="$store.ak.wishlist.length > 0"
+              x-cloak
+              x-text="$store.ak.digits($store.ak.wishlist.length)"
+              class="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B8893A] text-[#FFFDF9] text-[10px] font-bold flex items-center justify-center"
+            ></span>
+          </button>
+
+          <!-- Book Bag Trigger -->
+          <button
+            type="button"
+            @click="$store.ak.cartOpen = true"
+            class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 h-10 rounded-full bg-[#1E1915] hover:bg-[#7A2822] text-[#FAF6EE] text-sm font-medium transition shadow-sm"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/>
+            </svg>
+            <span class="hidden sm:inline" x-text="$store.ak.t('Book Bag', 'বইয়ের ব্যাগ')">Book Bag</span>
+            <span
+              class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#DFBC75] text-[#1E1915] text-xs font-bold flex items-center justify-center"
+              x-text="$store.ak.digits($store.ak.cartCount)"
+            >0</span>
+          </button>
+
+          <!-- Mobile menu button -->
+          <button
+            type="button"
+            @click="$store.ak.mobileMenuOpen = !$store.ak.mobileMenuOpen"
+            class="md:hidden w-10 h-10 rounded-lg border border-[#D8CBB5] bg-[#FFFDF9] text-[#1E1915] flex items-center justify-center shrink-0"
+            aria-label="Menu"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Book-Centric Navigation Strip -->
+      <nav class="hidden md:flex items-center justify-between h-11 border-t border-[#E3D8C5]/70 text-sm">
+        <div class="flex items-center gap-7">
+          <a href="/" class="text-[#3D342C] hover:text-[#7A2822] font-medium transition" x-text="$store.ak.t('Home', 'প্রচ্ছদ')">Home</a>
+          <a href="/books" class="text-[#3D342C] hover:text-[#7A2822] font-medium transition" x-text="$store.ak.t('All Books', 'সকল বই')">All Books</a>
+
+          <!-- Subjects Dropdown -->
+          <div class="relative" x-data="{ subOpen: false }" @mouseenter="subOpen = true" @mouseleave="subOpen = false">
+            <button type="button" @click="subOpen = !subOpen" class="inline-flex items-center gap-1 text-[#3D342C] hover:text-[#7A2822] font-medium transition py-2">
+              <span x-text="$store.ak.t('Subjects', 'বিষয়সমূহ')">Subjects</span>
+              <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <div x-show="subOpen" x-cloak x-transition class="absolute left-0 top-full w-80 bg-[#FFFDF9] border border-[#D8CBB5] rounded-xl shadow-xl p-3 grid grid-cols-1 gap-1 z-50">
+              {% for cat in nav_categories %}
+                <a href="/books?category={{ cat.slug }}" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-[#F2EADF] transition">
+                  <div>
+                    <div class="text-sm font-medium text-[#1E1915]" x-text="$store.ak.t({{ cat.name_en | tojson }}, {{ cat.name_bn | tojson }})">{{ cat.name_en }}</div>
+                    <div class="text-[11px] text-[#63574B]" x-text="$store.ak.t({{ cat.name_bn | tojson }}, {{ cat.name_en | tojson }})">{{ cat.name_bn }}</div>
+                  </div>
+                  <span class="text-xs text-[#7A2822] bg-[#FAF6EE] px-2 py-0.5 rounded-full border border-[#E3D8C5]">{{ cat.book_count }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <a href="/authors" class="text-[#3D342C] hover:text-[#7A2822] font-medium transition" x-text="$store.ak.t('Authors', 'লেখকবৃন্দ')">Authors</a>
+          <a href="/publishers" class="text-[#3D342C] hover:text-[#7A2822] font-medium transition" x-text="$store.ak.t('Publishers', 'প্রকাশনী')">Publishers</a>
+          <a href="/books?shelf=curator" class="text-[#7A2822] hover:text-[#5C1C17] font-semibold transition flex items-center gap-1">
+            <span class="text-[#B8893A]">✦</span>
+            <span x-text="$store.ak.t('Editor\'s Table', 'সম্পাদকের পছন্দ')">Editor's Table</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs text-[#63574B]">
+          <a href="/books?language=Bangla" class="hover:text-[#7A2822] transition" x-text="$store.ak.t('Bangla Books', 'বাংলা বই')">Bangla Books</a>
+          <span class="opacity-40">·</span>
+          <a href="/books?language=English" class="hover:text-[#7A2822] transition" x-text="$store.ak.t('English Editions', 'ইংরেজি বই')">English Editions</a>
+          <span class="opacity-40">·</span>
+          <a href="/books?shelf=preorder" class="hover:text-[#7A2822] transition" x-text="$store.ak.t('Pre-Order', 'প্রি-অর্ডার')">Pre-Order</a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Mobile Navigation & Search Drawer -->
+    <div x-show="$store.ak.mobileMenuOpen" x-cloak x-transition class="md:hidden border-t border-[#E3D8C5] bg-[#FFFDF9] px-4 py-4 space-y-3">
+      <form action="/books" method="get" class="relative">
+        <input
+          type="search"
+          name="q"
+          placeholder="Search books or authors..."
+          class="w-full pl-9 pr-4 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm"
+        />
+        <svg class="w-4 h-4 text-[#63574B] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+        </svg>
+      </form>
+      <div class="grid grid-cols-2 gap-2 text-sm font-medium">
+        <a href="/books" class="px-3 py-2 rounded-lg bg-[#FAF6EE]" x-text="$store.ak.t('All Books', 'সকল বই')">All Books</a>
+        <a href="/authors" class="px-3 py-2 rounded-lg bg-[#FAF6EE]" x-text="$store.ak.t('Authors', 'লেখকবৃন্দ')">Authors</a>
+        <a href="/publishers" class="px-3 py-2 rounded-lg bg-[#FAF6EE]" x-text="$store.ak.t('Publishers', 'প্রকাশনী')">Publishers</a>
+        <a href="/track-order" class="px-3 py-2 rounded-lg bg-[#FAF6EE]" x-text="$store.ak.t('Track Order', 'অর্ডার ট্র্যাক')">Track Order</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Warm Literary Heritage Footer -->
+  <footer class="bg-[#1E1915] text-[#DDD1BE] mt-20 border-t-4 border-[#7A2822] no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <!-- Brand Story -->
+        <div class="lg:col-span-1">
+          <div class="flex items-baseline gap-2">
+            <span class="font-serif-en text-2xl font-bold text-[#FAF6EE]">Ahle Kitab</span>
+            <span class="font-serif-bn text-base text-[#DFBC75]">আহলে কিতাব</span>
+          </div>
+          <p class="text-sm text-[#BFB19B] mt-3 leading-relaxed" x-text="$store.ak.t('An independent sanctuary devoted exclusively to books—curating timeless Bangla literature, spiritual classics, and world masterworks with archival care.', 'কেবল বই ও বইপ্রেমীদের জন্য নিবেদিত একটি শান্ত সাহিত্যভুবন—কালজয়ী বাংলা সাহিত্য, ইসলামি ঐতিহ্য ও বিশ্বসাহিত্যের নির্বাচিত সংগ্রহ।')">
+            An independent sanctuary devoted exclusively to books—curating timeless Bangla literature, spiritual classics, and world masterworks.
+          </p>
+          <div class="mt-4 inline-flex items-center gap-2 text-xs text-[#DFBC75] border border-[#3F342B] rounded-full px-3 py-1">
+            <span>✦</span>
+            <span x-text="$store.ak.t('Promo: KITAB10 (10% Off)', 'প্রোমো কোড: KITAB10 (১০% ছাড়)')">Promo: KITAB10 (10% Off)</span>
+          </div>
+        </div>
+
+        <!-- Explore -->
+        <div>
+          <h4 class="font-serif-en text-lg font-semibold text-[#FAF6EE] mb-4" x-text="$store.ak.t('Explore Library', 'বইয়ের ভুবন')">Explore Library</h4>
+          <ul class="space-y-2.5 text-sm text-[#BFB19B]">
+            <li><a href="/books" class="hover:text-[#DFBC75] transition" x-text="$store.ak.t('Complete Catalog', 'সকল বইয়ের তালিকা')">Complete Catalog</a></li>
+            <li><a href="/books?shelf=curator" class="hover:text-[#DFBC75] transition" x-text="$store.ak.t('The Editor\'s Table', 'সম্পাদকের পছন্দ')">The Editor's Table</a></li>
+            <li><a href="/authors" class="hover:text-[#DFBC75] transition" x-text="$store.ak.t('Authors Directory', 'লেখক পরিচিতি')">Authors Directory</a></li>
+            <li><a href="/publishers" class="hover:text-[#DFBC75] transition" x-text="$store.ak.t('Publishing Houses', 'প্রকাশনী সমূহ')">Publishing Houses</a></li>
+          </ul>
+        </div>
+
+        <!-- Subjects -->
+        <div>
+          <h4 class="font-serif-en text-lg font-semibold text-[#FAF6EE] mb-4" x-text="$store.ak.t('Subjects', 'বিষয়সমূহ')">Subjects</h4>
+          <ul class="space-y-2.5 text-sm text-[#BFB19B]">
+            {% for cat in nav_categories[:5] %}
+              <li>
+                <a href="/books?category={{ cat.slug }}" class="hover:text-[#DFBC75] transition" x-text="$store.ak.t({{ cat.name_en | tojson }}, {{ cat.name_bn | tojson }})">
+                  {{ cat.name_en }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Reader Care -->
+        <div>
+          <h4 class="font-serif-en text-lg font-semibold text-[#FAF6EE] mb-4" x-text="$store.ak.t('Reader Care', 'পাঠক সেবা')">Reader Care</h4>
+          <ul class="space-y-2.5 text-sm text-[#BFB19B]">
+            <li><a href="/track-order" class="hover:text-[#DFBC75] transition" x-text="$store.ak.t('Track Your Order', 'অর্ডার ট্র্যাক করুন')">Track Your Order</a></li>
+            <li><a href="/checkout" class="hover:text-[#DFBC75] transition" x-text="$store.ak.t('Book Bag & Checkout', 'চেকআউট')">Book Bag &amp; Checkout</a></li>
+            <li class="pt-2 text-xs text-[#9E907C]">
+              <span x-text="$store.ak.t('Dhaka Delivery: ৳60 · Nationwide: ৳110 · Cash on Delivery, bKash & Nagad', 'ঢাকার ভেতরে: ৳৬০ · ঢাকার বাইরে: ৳১১০ · ক্যাশ অন ডেলিভারি, বিকাশ ও নগদ')">
+                Dhaka Delivery: ৳60 · Nationwide: ৳110 · Cash on Delivery, bKash &amp; Nagad
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-6 border-t border-[#322922] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#9E907C]">
+        <div>© 2026 Ahle Kitab · আহলে কিতাব. Crafted exclusively for lovers of the printed word.</div>
+        <div class="font-serif-en italic text-[#DFBC75]/80">“A room without books is like a body without a soul.”</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- Slide-Out BOOK BAG Drawer                                              -->
+  <!-- ====================================================================== -->
+  <div x-show="$store.ak.cartOpen" x-cloak class="fixed inset-0 z-50 flex justify-end no-print">
+    <div @click="$store.ak.cartOpen = false" x-transition.opacity class="fixed inset-0 bg-[#1E1915]/55 backdrop-blur-[2px]"></div>
+
+    <aside
+      x-show="$store.ak.cartOpen"
+      x-transition:enter="transition ease-out duration-300"
+      x-transition:enter-start="translate-x-full"
+      x-transition:enter-end="translate-x-0"
+      x-transition:leave="transition ease-in duration-200"
+      x-transition:leave-start="translate-x-0"
+      x-transition:leave-end="translate-x-full"
+      class="relative w-full max-w-md bg-[#FFFDF9] h-full shadow-2xl flex flex-col border-l border-[#E3D8C5]"
+    >
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-[#E3D8C5] flex items-center justify-between bg-[#FAF6EE]">
+        <div>
+          <h2 class="font-serif-en text-2xl font-bold text-[#1E1915]" x-text="$store.ak.t('Your Book Bag', 'আপনার বইয়ের ব্যাগ')">Your Book Bag</h2>
+          <p class="text-xs text-[#63574B]" x-text="$store.ak.digits($store.ak.cartCount) + ' ' + $store.ak.t('volumes selected', 'টি বই সংগৃহীত')"></p>
+        </div>
+        <button @click="$store.ak.cartOpen = false" class="p-2 rounded-full hover:bg-[#E8DEC9] text-[#1E1915] transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Free Shipping Meter -->
+      <div class="px-6 py-3 bg-[#F2EADF]/70 border-b border-[#E3D8C5] text-xs">
+        <template x-if="$store.ak.amountToFreeShipping > 0">
+          <p class="text-[#3D342C]">
+            <span x-text="$store.ak.t('Add', 'আরও')"></span>
+            <strong class="text-[#7A2822]" x-text="$store.ak.money($store.ak.amountToFreeShipping)"></strong>
+            <span x-text="$store.ak.t('more for complimentary delivery', 'যোগ করলে ফ্রি ডেলিভারি পাবেন')"></span>
+          </p>
+        </template>
+        <template x-if="$store.ak.amountToFreeShipping === 0 && $store.ak.cart.length > 0">
+          <p class="text-[#2D5A3C] font-semibold" x-text="$store.ak.t('✦ You have unlocked complimentary delivery!', '✦ আপনি ফ্রি ডেলিভারি অর্জন করেছেন!')"></p>
+        </template>
+        <div class="w-full h-1.5 rounded-full bg-[#E3D8C5] mt-2 overflow-hidden">
+          <div class="h-full bg-[#7A2822] transition-all duration-300" :style="`width: ${$store.ak.freeShippingProgress}%`"></div>
+        </div>
+      </div>
+
+      <!-- Cart Items -->
+      <div class="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+        <template x-if="$store.ak.cart.length === 0">
+          <div class="text-center py-16">
+            <div class="w-16 h-16 rounded-full bg-[#F2EADF] text-[#7A2822] mx-auto flex items-center justify-center mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
+              </svg>
+            </div>
+            <p class="font-serif-en text-xl text-[#1E1915]" x-text="$store.ak.t('Your bag awaits its first volume', 'আপনার ব্যাগটি এখনো খালি')"></p>
+            <p class="text-xs text-[#63574B] mt-1" x-text="$store.ak.t('Explore our shelves to gather books for your next quiet evening.', 'পছন্দের বই বেছে নিতে আমাদের সংগ্রহ ঘুরে দেখুন।')"></p>
+            <a href="/books" @click="$store.ak.cartOpen = false" class="inline-block mt-5 px-5 py-2.5 rounded-lg bg-[#7A2822] text-[#FAF6EE] text-xs font-semibold hover:bg-[#5C1C17] transition" x-text="$store.ak.t('Browse Library', 'বই দেখুন')"></a>
+          </div>
+        </template>
+
+        <template x-for="item in $store.ak.cart" :key="item.id">
+          <div class="flex gap-3.5 pb-4 border-b border-[#E3D8C5]/80">
+            <a :href="'/books/' + item.slug" class="w-14 h-20 rounded-[3px] shrink-0 shadow-sm overflow-hidden flex items-center justify-center p-1 text-center border border-black/10" :style="`background: linear-gradient(155deg, ${item.bg_from}, ${item.bg_to}); color: ${item.text}`">
+              <template x-if="item.cover_url">
+                <img :src="item.cover_url" :alt="item.title_en" class="w-full h-full object-cover" />
+              </template>
+              <template x-if="!item.cover_url">
+                <span class="font-serif-bn text-[9px] leading-tight font-semibold line-clamp-3" x-text="item.title_bn"></span>
+              </template>
+            </a>
+
+            <div class="flex-1 min-w-0">
+              <a :href="'/books/' + item.slug" class="text-sm font-semibold text-[#1E1915] hover:text-[#7A2822] line-clamp-1 font-serif-bn" x-text="$store.ak.t(item.title_en, item.title_bn)"></a>
+              <p class="text-xs text-[#63574B] truncate" x-text="$store.ak.t(item.author_en, item.author_bn)"></p>
+
+              <div class="mt-2.5 flex items-center justify-between">
+                <div class="inline-flex items-center border border-[#D8CBB5] rounded-lg bg-[#FAF6EE]">
+                  <button type="button" @click="$store.ak.updateQty(item.id, -1)" class="w-9 h-9 flex items-center justify-center text-base hover:bg-[#E8DEC9] rounded-l-lg">−</button>
+                  <span class="px-2.5 text-xs font-semibold" x-text="$store.ak.digits(item.qty)"></span>
+                  <button type="button" @click="$store.ak.updateQty(item.id, 1)" class="w-9 h-9 flex items-center justify-center text-base hover:bg-[#E8DEC9] rounded-r-lg">+</button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-[#1E1915]" x-text="$store.ak.money(item.price * item.qty)"></span>
+                  <button type="button" @click="$store.ak.removeFromCart(item.id)" class="w-8 h-8 flex items-center justify-center rounded-full text-xs text-[#63574B] hover:bg-[#F2EADF] hover:text-[#7A2822]" aria-label="Remove">✕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Footer Checkout CTA -->
+      <div x-show="$store.ak.cart.length > 0" class="p-6 border-t border-[#E3D8C5] bg-[#FAF6EE] space-y-3">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-[#63574B]" x-text="$store.ak.t('Subtotal', 'সাবটোটাল')">Subtotal</span>
+          <span class="text-lg font-bold text-[#1E1915]" x-text="$store.ak.money($store.ak.cartSubtotal)"></span>
+        </div>
+        <a
+          href="/checkout"
+          class="block w-full text-center py-3 rounded-xl bg-[#7A2822] hover:bg-[#5C1C17] text-[#FAF6EE] text-sm font-semibold shadow-md transition"
+          x-text="$store.ak.t('Proceed to Checkout →', 'চেকআউট সম্পন্ন করুন →')"
+        ></a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- Slide-Out WISHLIST Drawer                                              -->
+  <!-- ====================================================================== -->
+  <div x-show="$store.ak.wishlistOpen" x-cloak class="fixed inset-0 z-50 flex justify-end no-print">
+    <div @click="$store.ak.wishlistOpen = false" x-transition.opacity class="fixed inset-0 bg-[#1E1915]/55 backdrop-blur-[2px]"></div>
+
+    <aside
+      x-show="$store.ak.wishlistOpen"
+      x-transition:enter="transition ease-out duration-300"
+      x-transition:enter-start="translate-x-full"
+      x-transition:enter-end="translate-x-0"
+      x-transition:leave="transition ease-in duration-200"
+      x-transition:leave-start="translate-x-0"
+      x-transition:leave-end="translate-x-full"
+      class="relative w-full max-w-md bg-[#FFFDF9] h-full shadow-2xl flex flex-col border-l border-[#E3D8C5]"
+    >
+      <div class="px-6 py-5 border-b border-[#E3D8C5] flex items-center justify-between bg-[#FAF6EE]">
+        <div>
+          <h2 class="font-serif-en text-2xl font-bold text-[#1E1915]" x-text="$store.ak.t('Reading List', 'পছন্দের বই')">Reading List</h2>
+          <p class="text-xs text-[#63574B]" x-text="$store.ak.digits($store.ak.wishlist.length) + ' ' + $store.ak.t('saved titles', 'টি সংরক্ষিত বই')"></p>
+        </div>
+        <button @click="$store.ak.wishlistOpen = false" class="p-2 rounded-full hover:bg-[#E8DEC9] text-[#1E1915]">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+        <template x-if="$store.ak.wishlist.length === 0">
+          <div class="text-center py-16 text-sm text-[#63574B]" x-text="$store.ak.t('Tap the heart icon on any book to save it for later.', 'যেকোনো বই সংরক্ষণ করতে হার্ট আইকনে ক্লিক করুন।')"></div>
+        </template>
+
+        <template x-for="item in $store.ak.wishlist" :key="item.id">
+          <div class="flex items-center gap-3.5 pb-4 border-b border-[#E3D8C5]/80">
+            <a :href="'/books/' + item.slug" class="w-12 h-16 rounded-[3px] shrink-0 flex items-center justify-center p-1 text-center shadow-sm" :style="`background: linear-gradient(155deg, ${item.bg_from}, ${item.bg_to}); color: ${item.text}`">
+              <span class="font-serif-bn text-[8px] line-clamp-2" x-text="item.title_bn"></span>
+            </a>
+            <div class="flex-1 min-w-0">
+              <a :href="'/books/' + item.slug" class="text-sm font-semibold text-[#1E1915] hover:text-[#7A2822] line-clamp-1 font-serif-bn" x-text="$store.ak.t(item.title_en, item.title_bn)"></a>
+              <div class="text-xs text-[#63574B]" x-text="$store.ak.money(item.price)"></div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" @click="$store.ak.addToCart(item, true); $store.ak.wishlistOpen = false" class="px-2.5 py-1.5 rounded-lg bg-[#7A2822] text-[#FAF6EE] text-xs font-medium hover:bg-[#5C1C17]" x-text="$store.ak.t('Add', 'ব্যাগে')"></button>
+              <button type="button" @click="$store.ak.toggleWishlist(item)" class="text-xs text-[#63574B] hover:text-[#7A2822] px-1">✕</button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- Global "একটু পড়ে দেখুন · Look Inside" Interactive Reader Modal          -->
+  <!-- ====================================================================== -->
+  <div x-show="$store.ak.reader.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 no-print">
+    <div @click="$store.ak.closeReader()" x-transition.opacity class="fixed inset-0 bg-[#1E1915]/75 backdrop-blur-sm"></div>
+
+    <div
+      x-show="$store.ak.reader.open"
+      x-transition
+      class="relative w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-[#DFBC75]/40 transition-colors duration-200"
+      :class="{
+        'reader-cream': $store.ak.reader.theme === 'cream',
+        'reader-sepia': $store.ak.reader.theme === 'sepia',
+        'reader-night': $store.ak.reader.theme === 'night'
+      }"
+    >
+      <!-- Reader Toolbar -->
+      <div class="px-4 sm:px-5 py-3.5 border-b border-current/15 space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
+        <div class="flex items-start justify-between gap-3 min-w-0">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-[0.2em] text-[#B8893A] font-semibold" x-text="$store.ak.t('Look Inside · Sample Excerpt', 'একটু পড়ে দেখুন · নির্বাচিত অংশ')"></div>
+            <h3 class="font-serif-bn font-semibold text-base truncate" x-text="$store.ak.reader.book ? $store.ak.t($store.ak.reader.book.title_en, $store.ak.reader.book.title_bn) : '...'"></h3>
+          </div>
+          <button type="button" @click="$store.ak.closeReader()" aria-label="Close reader" class="sm:hidden w-9 h-9 shrink-0 rounded-full hover:bg-current/10 flex items-center justify-center text-base">✕</button>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+          <!-- Font Size Controls -->
+          <div class="inline-flex items-center rounded-lg border border-current/20 text-xs overflow-hidden">
+            <button type="button" @click="$store.ak.reader.fontSize = Math.max(14, $store.ak.reader.fontSize - 2)" class="px-3 py-1.5 hover:bg-current/10 font-semibold">A−</button>
+            <button type="button" @click="$store.ak.reader.fontSize = Math.min(26, $store.ak.reader.fontSize + 2)" class="px-3 py-1.5 hover:bg-current/10 border-l border-current/20 font-semibold">A+</button>
+          </div>
+
+          <!-- Paper Theme Controls -->
+          <div class="inline-flex items-center gap-2">
+            <button type="button" @click="$store.ak.reader.theme = 'cream'" title="Cream Paper" class="w-7 h-7 rounded-full bg-[#FCF8F0] border-2" :class="$store.ak.reader.theme === 'cream' ? 'border-[#7A2822]' : 'border-current/30'"></button>
+            <button type="button" @click="$store.ak.reader.theme = 'sepia'" title="Warm Sepia" class="w-7 h-7 rounded-full bg-[#E8DAC0] border-2" :class="$store.ak.reader.theme === 'sepia' ? 'border-[#7A2822]' : 'border-current/30'"></button>
+            <button type="button" @click="$store.ak.reader.theme = 'night'" title="Evening Ink" class="w-7 h-7 rounded-full bg-[#1E1A17] border-2" :class="$store.ak.reader.theme === 'night' ? 'border-[#DFBC75]' : 'border-current/30'"></button>
+          </div>
+
+          <button type="button" @click="$store.ak.closeReader()" aria-label="Close reader" class="hidden sm:flex w-9 h-9 rounded-full hover:bg-current/10 items-center justify-center">✕</button>
+        </div>
+      </div>
+
+      <!-- Reader Page Body -->
+      <div class="flex-1 overflow-y-auto px-6 sm:px-14 py-8 sm:py-10">
+        <template x-if="$store.ak.reader.loading">
+          <div class="py-16 text-center opacity-70 text-sm" x-text="$store.ak.t('Opening pages...', 'পৃষ্ঠা খোলা হচ্ছে...')"></div>
+        </template>
+
+        <template x-if="!$store.ak.reader.loading && $store.ak.reader.book && $store.ak.reader.book.sample_pages.length > 0">
+          <div class="max-w-xl mx-auto">
+            <div class="text-center mb-7">
+              <div class="text-xs uppercase tracking-[0.2em] text-[#B8893A] mb-1" x-text="$store.ak.t('Page ' + ($store.ak.reader.pageIndex + 1) + ' of ' + $store.ak.reader.book.sample_pages.length, 'পৃষ্ঠা ' + $store.ak.digits($store.ak.reader.pageIndex + 1) + ' / ' + $store.ak.digits($store.ak.reader.book.sample_pages.length))"></div>
+              <h4
+                class="font-serif-bn text-xl sm:text-2xl font-semibold"
+                x-text="$store.ak.t($store.ak.reader.book.sample_pages[$store.ak.reader.pageIndex].heading_en, $store.ak.reader.book.sample_pages[$store.ak.reader.pageIndex].heading_bn)"
+              ></h4>
+              <div class="w-14 h-[1px] bg-[#B8893A]/60 mx-auto mt-3"></div>
+            </div>
+
+            <div
+              class="font-serif-bn whitespace-pre-line leading-[1.95] tracking-normal"
+              :style="`font-size: ${$store.ak.reader.fontSize}px`"
+              x-text="$store.ak.reader.book.sample_pages[$store.ak.reader.pageIndex].text"
+            ></div>
+          </div>
+        </template>
+
+        <template x-if="!$store.ak.reader.loading && $store.ak.reader.book && $store.ak.reader.book.sample_pages.length === 0">
+          <div class="py-12 text-center opacity-75 text-sm" x-text="$store.ak.t('Sample excerpt coming soon for this edition.', 'এই বইয়ের নমুনা পৃষ্ঠা শীঘ্রই যুক্ত করা হবে।')"></div>
+        </template>
+      </div>
+
+      <!-- Reader Footer Navigation -->
+      <div class="px-3.5 sm:px-6 py-3.5 border-t border-current/15 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          @click="$store.ak.prevPage()"
+          :disabled="$store.ak.reader.pageIndex === 0"
+          class="px-3 sm:px-4 py-2.5 rounded-lg border border-current/25 text-xs font-semibold whitespace-nowrap disabled:opacity-35 hover:bg-current/10 transition"
+        >
+          <span class="sm:hidden" x-text="$store.ak.t('← Prev', '← আগের')">← Prev</span>
+          <span class="hidden sm:inline" x-text="$store.ak.t('← Previous Page', '← আগের পৃষ্ঠা')">← Previous Page</span>
+        </button>
+
+        <template x-if="$store.ak.reader.book">
+          <button
+            type="button"
+            @click="$store.ak.addToCart($store.ak.reader.book, true); $store.ak.closeReader()"
+            class="px-3 sm:px-4 py-2.5 rounded-lg bg-[#7A2822] hover:bg-[#5C1C17] text-[#FAF6EE] text-xs font-semibold whitespace-nowrap transition shadow-sm"
+          >
+            <span class="sm:hidden" x-text="$store.ak.t('Add · ' + $store.ak.money($store.ak.reader.book.price), 'ব্যাগে · ' + $store.ak.money($store.ak.reader.book.price))"></span>
+            <span class="hidden sm:inline" x-text="$store.ak.t('Add to Book Bag · ' + $store.ak.money($store.ak.reader.book.price), 'ব্যাগে রাখুন · ' + $store.ak.money($store.ak.reader.book.price))"></span>
+          </button>
+        </template>
+
+        <button
+          type="button"
+          @click="$store.ak.nextPage()"
+          :disabled="!$store.ak.reader.book || $store.ak.reader.pageIndex >= $store.ak.reader.book.sample_pages.length - 1"
+          class="px-3 sm:px-4 py-2.5 rounded-lg border border-current/25 text-xs font-semibold whitespace-nowrap disabled:opacity-35 hover:bg-current/10 transition"
+        >
+          <span class="sm:hidden" x-text="$store.ak.t('Next →', 'পরের →')">Next →</span>
+          <span class="hidden sm:inline" x-text="$store.ak.t('Next Page →', 'পরের পৃষ্ঠা →')">Next Page →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    x-show="$store.ak.toast.show"
+    x-cloak
+    x-transition
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1E1915] text-[#FAF6EE] border border-[#DFBC75]/50 px-5 py-3 rounded-full shadow-2xl text-sm flex items-center gap-2 no-print"
+  >
+    <span class="text-[#DFBC75]">✦</span>
+    <span x-text="$store.ak.toast.message"></span>
+  </div>
+
+</body>
+</html>

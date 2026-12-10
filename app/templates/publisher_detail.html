@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/book_card.html" import render_book_card %}
+
+{% block title %}{{ publisher.name_en }} — Ahle Kitab{% endblock %}
+
+{% block content %}
+<section class="bg-[#F2EADF] border-b border-[#E3D8C5] py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <a href="/publishers" class="text-xs font-semibold text-[#7A2822] hover:underline">← <span x-text="$store.ak.t('All Publishers', 'সকল প্রকাশনী')">All Publishers</span></a>
+    <h1 class="font-serif-bn text-3xl sm:text-4xl font-bold text-[#1E1915] mt-2">{{ publisher.name_bn }} <span class="font-serif-en italic font-normal text-[#5C5146]">· {{ publisher.name_en }}</span></h1>
+    <div class="text-xs text-[#B8893A] font-semibold uppercase tracking-widest mt-1">{{ publisher.location }} · Est. {{ publisher.established_year }}</div>
+    <p class="text-sm text-[#5C5146] mt-3 max-w-2xl leading-relaxed" x-text="$store.ak.t({{ publisher.description_en | tojson }}, {{ publisher.description_bn | tojson }})">{{ publisher.description_en }}</p>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+    {% for book in publisher.books %}
+      {{ render_book_card(book) }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

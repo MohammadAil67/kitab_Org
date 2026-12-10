@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Track Order · অর্ডার ট্র্যাক করুন — Ahle Kitab{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+  <div class="text-center mb-8">
+    <span class="text-[11px] uppercase tracking-[0.22em] text-[#B8893A] font-semibold" x-text="$store.ak.t('Parcel Status', 'পার্সেল অবস্থান')">Parcel Status</span>
+    <h1 class="font-serif-en text-4xl font-bold text-[#1E1915] mt-1" x-text="$store.ak.t('Track Your Book Order', 'আপনার অর্ডার ট্র্যাক করুন')">Track Your Book Order</h1>
+    <p class="text-sm text-[#5C5146] mt-2" x-text="$store.ak.t('Enter your Order Reference (e.g., AK-261209-1234) and phone number to check live dispatch progress.', 'আপনার অর্ডার নম্বর এবং মোবাইল নম্বর দিয়ে বইয়ের ডেলিভারি অবস্থান জানুন।')"></p>
+  </div>
+
+  <form method="get" action="/track-order" class="literary-card rounded-2xl p-6 sm:p-7 space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Order Number</label>
+        <input type="text" name="order_number" value="{{ order_number }}" required placeholder="AK-261209-XXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm font-mono uppercase focus:outline-none focus:border-[#7A2822]" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Mobile Number</label>
+        <input type="text" name="phone" value="{{ phone }}" required placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm focus:outline-none focus:border-[#7A2822]" />
+      </div>
+    </div>
+    <button type="submit" class="w-full py-3 rounded-xl bg-[#7A2822] hover:bg-[#5C1C17] text-[#FAF6EE] text-sm font-semibold transition" x-text="$store.ak.t('Check Order Status', 'অবস্থান দেখুন')">Check Order Status</button>
+  </form>
+
+  {% if searched and not order %}
+    <div class="mt-6 rounded-2xl bg-red-50 border border-red-200 p-5 text-center text-sm text-red-900">
+      No matching order found for <strong>{{ order_number }}</strong> and that phone number. Please double-check your receipt.
+    </div>
+  {% endif %}
+
+  {% if order %}
+    {% set steps = ['Pending', 'Confirmed', 'Shipped', 'Delivered'] %}
+    {% set active_idx = steps.index(order.status) if order.status in steps else -1 %}
+    <div class="mt-8 literary-card rounded-2xl p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E3D8C5]">
+        <div>
+          <div class="text-xs text-[#63574B]">Order Reference</div>
+          <div class="font-mono text-lg font-bold text-[#1E1915]">{{ order.order_number }}</div>
+        </div>
+        <span class="px-3.5 py-1 rounded-full text-xs font-semibold bg-[#7A2822] text-[#FAF6EE]">{{ order.status }}</span>
+      </div>
+
+      <!-- Status Timeline -->
+      <div class="grid grid-cols-4 gap-2 text-center">
+        {% for step in steps %}
+          {% set done = loop.index0 <= active_idx %}
+          <div>
+            <div class="w-8 h-8 mx-auto rounded-full flex items-center justify-center text-xs font-bold border {% if done %}bg-[#2D5A3C] text-[#FAF6EE] border-[#2D5A3C]{% else %}bg-[#FAF6EE] text-[#63574B] border-[#D8CBB5]{% endif %}">
+              {% if done %}✓{% else %}{{ loop.index }}{% endif %}
+            </div>
+            <div class="text-[11px] mt-1.5 font-medium {% if done %}text-[#1E1915]{% else %}text-[#63574B]{% endif %}">{{ step }}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="pt-4 border-t border-[#E3D8C5] space-y-2 text-sm">
+        {% for item in order.line_items %}
+          <div class="flex justify-between">
+            <span class="font-serif-bn">{{ item.book_title_bn }} ({{ item.quantity }}×)</span>
+            <span class="font-semibold">৳{{ item.unit_price * item.quantity }}</span>
+          </div>
+        {% endfor %}
+        <div class="flex justify-between pt-3 border-t border-[#E3D8C5] font-bold text-base">
+          <span>Total ({{ order.payment_method }})</span>
+          <span class="text-[#7A2822]">৳{{ order.total }}</span>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

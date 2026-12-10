@@ -1,0 +1,150 @@
+{% from "partials/book_cover.html" import render_cover %}
+
+{% macro render_book_card(book) %}
+<article
+  class="group literary-card rounded-xl p-2.5 sm:p-4 flex flex-col justify-between transition-all duration-300"
+  x-data="{
+    bookPayload: {
+      id: {{ book.id }},
+      slug: {{ book.slug | tojson }},
+      title_en: {{ book.title_en | tojson }},
+      title_bn: {{ book.title_bn | tojson }},
+      author_en: {{ book.author_name_en | tojson }},
+      author_bn: {{ book.author_name_bn | tojson }},
+      price: {{ book.price }},
+      original_price: {{ book.original_price }},
+      cover_url: {{ book.cover_url | tojson }},
+      bg_from: {{ book.palette.bg_from | tojson }},
+      bg_to: {{ book.palette.bg_to | tojson }},
+      accent: {{ book.palette.accent | tojson }},
+      text: {{ book.palette.text | tojson }}
+    }
+  }"
+>
+  <div>
+    {# Book Cover Showcase Area #}
+    <div class="relative rounded-lg bg-[#F4EDE0]/75 px-2.5 pt-3.5 pb-3 sm:px-5 sm:pt-5 sm:pb-4 mb-2.5 sm:mb-4 flex items-center justify-center overflow-visible">
+      {# Discount Wax Seal #}
+      {% if book.discount_percent > 0 %}
+        <span
+          class="discount-seal absolute -top-1.5 -left-1.5 sm:-top-2 sm:-left-2 z-20 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide"
+          x-text="$store.ak.t('-{{ book.discount_percent }}%', '{{ book.discount_percent | bn_digits }}% ছাড়')"
+        >
+          -{{ book.discount_percent }}%
+        </span>
+      {% endif %}
+
+      {# Pre-order or Curator badge #}
+      {% if book.is_preorder %}
+        <span
+          class="hidden sm:inline-block absolute top-2.5 right-2.5 z-20 bg-[#1E1915]/90 text-[#DFBC75] text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-medium"
+          x-text="$store.ak.t('Pre-Order', 'প্রি-অর্ডার')"
+        >Pre-Order</span>
+      {% elif book.curator_pick %}
+        <span
+          class="hidden sm:inline-block absolute top-2.5 right-2.5 z-20 bg-[#FFFDF9]/95 text-[#7A2822] border border-[#DFBC75] text-[10px] tracking-wider px-2 py-0.5 rounded font-medium"
+          x-text="$store.ak.t('Curator Pick', 'নির্বাচিত')"
+        >Curator Pick</span>
+      {% endif %}
+
+      {# Wishlist Heart #}
+      <button
+        type="button"
+        @click.prevent="$store.ak.toggleWishlist(bookPayload)"
+        :aria-label="$store.ak.t('Save to reading list', 'পছন্দের তালিকায় রাখুন')"
+        class="absolute bottom-2 right-2 sm:bottom-2.5 sm:right-2.5 z-20 w-9 h-9 rounded-full bg-[#FFFDF9]/95 border border-[#E3D8C5] flex items-center justify-center shadow-sm hover:border-[#7A2822] transition"
+        :class="$store.ak.isWishlisted(bookPayload.id) ? 'text-[#7A2822]' : 'text-[#63574B]'"
+      >
+        <svg class="w-4 h-4" :fill="$store.ak.isWishlisted(bookPayload.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+        </svg>
+      </button>
+
+      <a href="/books/{{ book.slug }}" class="block w-[104px] sm:w-[152px] mx-auto focus:outline-none">
+        {{ render_cover(book, 'md') }}
+      </a>
+
+      {# Look Inside button: always subtly visible as icon on touch mobile, expands on desktop hover #}
+      {% if book.sample_pages %}
+        <button
+          type="button"
+          @click.prevent="$store.ak.openReader({{ book.slug | tojson }})"
+          :title="$store.ak.t('Look Inside', 'একটু পড়ে দেখুন')"
+          class="absolute bottom-2 left-2 sm:bottom-2.5 sm:left-2.5 z-20 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity duration-200 bg-[#FFFDF9]/95 hover:bg-[#1E1915] hover:text-[#FAF6EE] text-[#1E1915] border border-[#E3D8C5] text-[11px] font-medium p-2 sm:px-2.5 sm:py-1 rounded-full shadow-sm flex items-center gap-1"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
+          </svg>
+          <span class="hidden sm:inline" x-text="$store.ak.t('Look Inside', 'পড়ে দেখুন')">Look Inside</span>
+        </button>
+      {% endif %}
+    </div>
+
+    {# Language & Binding micro-tag #}
+    <div class="flex items-center justify-between text-[11px] text-[#63574B] mb-1">
+      <span class="truncate">{{ book.binding }} · {{ book.language }}</span>
+      <span class="flex items-center gap-0.5 text-[#B8893A] font-medium shrink-0">
+        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        <span x-text="$store.ak.digits('{{ book.rating }}')">{{ book.rating }}</span>
+      </span>
+    </div>
+
+    {# Bilingual Title & Author #}
+    <a href="/books/{{ book.slug }}" class="block group/title">
+      <h3
+        class="font-serif-bn font-semibold text-sm sm:text-[17px] leading-snug text-[#1E1915] group-hover/title:text-[#7A2822] transition line-clamp-1"
+        x-text="$store.ak.t({{ book.title_en | tojson }}, {{ book.title_bn | tojson }})"
+      >
+        {{ book.title_en }}
+      </h3>
+      <p
+        class="text-[11px] sm:text-xs text-[#63574B] mt-0.5 line-clamp-1"
+        :class="$store.ak.lang === 'bn' ? 'font-serif-en italic' : 'font-serif-bn'"
+        x-text="$store.ak.t({{ book.title_bn | tojson }}, {{ book.title_en | tojson }})"
+      >
+        {{ book.title_bn }}
+      </p>
+    </a>
+
+    <a
+      href="/authors/{{ book.author_slug }}"
+      class="inline-block text-[11px] sm:text-xs text-[#7A2822]/90 hover:text-[#7A2822] hover:underline mt-1 sm:mt-1.5 truncate max-w-full"
+      x-text="$store.ak.t({{ book.author_name_en | tojson }}, {{ book.author_name_bn | tojson }})"
+    >
+      {{ book.author_name_en }}
+    </a>
+  </div>
+
+  {# Bottom Price & Add to Bag #}
+  <div class="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-[#E3D8C5]/80 flex items-center justify-between gap-1.5 sm:gap-2">
+    <div class="min-w-0">
+      <div class="flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+        <span class="text-sm sm:text-base font-bold text-[#1E1915]" x-text="$store.ak.money({{ book.price }})">৳{{ book.price }}</span>
+        {% if book.original_price > book.price %}
+          <span class="text-[11px] sm:text-xs text-[#63574B] line-through" x-text="$store.ak.money({{ book.original_price }})">৳{{ book.original_price }}</span>
+        {% endif %}
+      </div>
+      {% if book.stock > 0 %}
+        <span class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-[#2D5A3C] font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#2D5A3C] shrink-0"></span>
+          <span class="truncate" x-text="$store.ak.t('In Stock', 'সংগ্রহে আছে')">In Stock</span>
+        </span>
+      {% else %}
+        <span class="text-[10px] sm:text-[11px] text-[#7A2822] font-medium" x-text="$store.ak.t('Out of Stock', 'স্টক শেষ')">Out of Stock</span>
+      {% endif %}
+    </div>
+
+    <button
+      type="button"
+      {% if book.stock <= 0 %}disabled{% endif %}
+      @click="$store.ak.addToCart(bookPayload, true)"
+      class="px-2.5 sm:px-3.5 min-h-[38px] rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 {% if book.stock > 0 %}bg-[#7A2822] hover:bg-[#5C1C17] text-[#FAF6EE] shadow-sm{% else %}bg-[#E3D8C5] text-[#63574B] cursor-not-allowed{% endif %}"
+    >
+      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/>
+      </svg>
+      <span x-text="$store.ak.t('Add', 'ব্যাগে')">Add</span>
+    </button>
+  </div>
+</article>
+{% endmacro %}

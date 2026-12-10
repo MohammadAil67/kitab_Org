@@ -1,0 +1,192 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Curator's Desk — Ahle Kitab{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 space-y-8" x-data="{ tab: '{{ active_tab or 'books' }}' }">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E3D8C5]">
+    <div>
+      <span class="text-[11px] uppercase tracking-[0.22em] text-[#B8893A] font-semibold">Inventory &amp; Order Desk</span>
+      <h1 class="font-serif-en text-4xl font-bold text-[#1E1915]">Store Overview</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="{{ admin_path }}/books/new" class="px-5 py-2.5 rounded-xl bg-[#7A2822] hover:bg-[#5C1C17] text-[#FAF6EE] text-xs font-semibold shadow-sm transition">+ Add New Book</a>
+      <a href="{{ admin_path }}/security" class="px-4 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#D8CBB5] text-xs font-semibold text-[#1E1915] hover:bg-[#F2EADF] transition">Security &amp; Audit</a>
+    </div>
+  </div>
+
+  {% if msg %}
+    <div class="p-4 rounded-2xl bg-[#2D5A3C]/10 border border-[#2D5A3C]/30 text-sm text-[#2D5A3C] font-medium">✦ {{ msg }}</div>
+  {% endif %}
+
+  <!-- Metrics Strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="literary-card rounded-2xl p-5">
+      <div class="text-xs uppercase tracking-wider text-[#63574B]">Total Revenue</div>
+      <div class="font-serif-en text-3xl font-bold text-[#7A2822] mt-1">৳{{ "{:,}".format(stats.total_revenue) }}</div>
+    </div>
+    <div class="literary-card rounded-2xl p-5">
+      <div class="text-xs uppercase tracking-wider text-[#63574B]">Pending Orders</div>
+      <div class="font-serif-en text-3xl font-bold text-[#1E1915] mt-1">{{ stats.pending_orders }} <span class="text-sm font-sans font-normal text-[#63574B]">/ {{ stats.total_orders }} total</span></div>
+    </div>
+    <div class="literary-card rounded-2xl p-5">
+      <div class="text-xs uppercase tracking-wider text-[#63574B]">Catalog Titles</div>
+      <div class="font-serif-en text-3xl font-bold text-[#1E1915] mt-1">{{ stats.total_books }}</div>
+    </div>
+    <div class="literary-card rounded-2xl p-5">
+      <div class="text-xs uppercase tracking-wider text-[#63574B]">Low Stock (≤5)</div>
+      <div class="font-serif-en text-3xl font-bold {% if stats.low_stock_books > 0 %}text-[#7A2822]{% else %}text-[#2D5A3C]{% endif %} mt-1">{{ stats.low_stock_books }}</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex items-center gap-6 border-b border-[#E3D8C5] text-sm font-semibold overflow-x-auto">
+    <button type="button" @click="tab = 'books'" class="pb-3 border-b-2 transition whitespace-nowrap" :class="tab === 'books' ? 'border-[#7A2822] text-[#7A2822]' : 'border-transparent text-[#63574B]'">Books Catalog ({{ books | length }})</button>
+    <button type="button" @click="tab = 'orders'" class="pb-3 border-b-2 transition whitespace-nowrap" :class="tab === 'orders' ? 'border-[#7A2822] text-[#7A2822]' : 'border-transparent text-[#63574B]'">Orders ({{ orders | length }})</button>
+    <button type="button" @click="tab = 'entities'" class="pb-3 border-b-2 transition whitespace-nowrap" :class="tab === 'entities' ? 'border-[#7A2822] text-[#7A2822]' : 'border-transparent text-[#63574B]'">Quick Add Author / Publisher / Subject</button>
+  </div>
+
+  <!-- TAB 1: Books Table -->
+  <div x-show="tab === 'books'" class="literary-card rounded-2xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-[#F2EADF] text-xs uppercase tracking-wider text-[#5C5146]">
+          <tr>
+            <th class="px-5 py-3.5">Book</th>
+            <th class="px-4 py-3.5">Author &amp; Subject</th>
+            <th class="px-4 py-3.5">Price</th>
+            <th class="px-4 py-3.5">Stock</th>
+            <th class="px-4 py-3.5">Badges</th>
+            <th class="px-5 py-3.5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E3D8C5]">
+          {% for b in books %}
+            <tr class="hover:bg-[#FAF6EE]/70">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-12 rounded-[2px] shrink-0 overflow-hidden flex items-center justify-center text-[8px] font-serif-bn font-bold" style="background: linear-gradient(155deg, {{ b.palette.bg_from }}, {{ b.palette.bg_to }}); color: {{ b.palette.text }};">
+                    {% if b.cover_url %}
+                      <img src="{{ b.cover_url }}" class="w-full h-full object-cover" />
+                    {% else %}
+                      {{ b.title_bn[:6] }}
+                    {% endif %}
+                  </div>
+                  <div>
+                    <a href="/books/{{ b.slug }}" target="_blank" rel="noopener" class="font-semibold text-[#1E1915] hover:text-[#7A2822] font-serif-bn">{{ b.title_bn }}</a>
+                    <div class="text-xs text-[#63574B]">{{ b.title_en }} · {{ b.binding }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3.5 text-xs">
+                <div class="font-medium text-[#1E1915]">{{ b.author_name_en }}</div>
+                <div class="text-[#63574B]">{{ b.category_name_en }}</div>
+              </td>
+              <td class="px-4 py-3.5">
+                <span class="font-bold text-[#1E1915]">৳{{ b.price }}</span>
+                {% if b.sale_price is not none and b.original_price > b.sale_price %}
+                  <span class="text-xs text-[#63574B] line-through ml-1">৳{{ b.original_price }}</span>
+                {% else %}
+                  <span class="text-[10px] uppercase tracking-wider text-[#63574B] ml-1">MRP</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3.5">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {% if b.stock <= 5 %}bg-red-100 text-red-800{% else %}bg-[#2D5A3C]/12 text-[#2D5A3C]{% endif %}">{{ b.stock }}</span>
+              </td>
+              <td class="px-4 py-3.5 text-[11px] space-x-1">
+                {% if b.is_featured %}<span class="px-2 py-0.5 rounded bg-[#7A2822] text-[#FAF6EE]">Hero</span>{% endif %}
+                {% if b.curator_pick %}<span class="px-2 py-0.5 rounded bg-[#DFBC75]/35 text-[#1E1915]">Curator</span>{% endif %}
+                {% if b.is_bestseller %}<span class="px-2 py-0.5 rounded bg-[#F2EADF] text-[#5C5146]">Bestseller</span>{% endif %}
+                {% if b.is_new_arrival %}<span class="px-2 py-0.5 rounded bg-[#2D5A3C]/15 text-[#2D5A3C]">New</span>{% endif %}
+                {% if b.is_preorder %}<span class="px-2 py-0.5 rounded bg-[#1E1915] text-[#DFBC75]">Pre-Order</span>{% endif %}
+              </td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                <a href="{{ admin_path }}/books/{{ b.id }}/edit" class="text-xs font-semibold text-[#7A2822] hover:underline">Edit</a>
+                <form method="post" action="{{ admin_path }}/books/{{ b.id }}/delete" class="inline" onsubmit="return confirm('Delete this book from catalog?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit" class="text-xs text-[#63574B] hover:text-red-700">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: Orders Management -->
+  <div x-show="tab === 'orders'" x-cloak class="space-y-4">
+    {% if not orders %}
+      <div class="literary-card rounded-2xl p-10 text-center text-sm text-[#63574B]">No orders placed yet. Place a test order from the storefront to manage it here.</div>
+    {% endif %}
+
+    {% for od in orders %}
+      <div class="literary-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E3D8C5]">
+          <div>
+            <span class="font-mono font-bold text-[#7A2822]">{{ od.order_number }}</span>
+            <span class="text-xs text-[#63574B] ml-2">{{ od.created_at }}</span>
+            <div class="text-sm font-semibold text-[#1E1915] mt-0.5">{{ od.customer_name }} · {{ od.phone }} · {{ od.city }}</div>
+            <div class="text-xs text-[#63574B]">{{ od.address }} ({{ od.payment_method }}{% if od.payment_ref %} · Ref: {{ od.payment_ref }}{% endif %})</div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-lg font-bold text-[#1E1915]">৳{{ od.total }}</div>
+              <div class="text-[11px] text-[#63574B]">{{ od.line_items | length }} item(s)</div>
+            </div>
+            <form method="post" action="{{ admin_path }}/orders/{{ od.id }}/status" class="flex items-center gap-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <select name="status" class="px-3 py-1.5 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-xs font-semibold">
+                {% for st in order_statuses %}
+                  <option value="{{ st }}" {% if od.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#1E1915] hover:bg-[#7A2822] text-[#FAF6EE] text-xs font-semibold transition">Update</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="pt-3 flex flex-wrap gap-2 text-xs">
+          {% for it in od.line_items %}
+            <span class="px-3 py-1 rounded-full bg-[#F2EADF] text-[#1E1915] font-serif-bn">{{ it.book_title_bn }} × {{ it.quantity }} (৳{{ it.unit_price }})</span>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- TAB 3: Quick Add Author / Publisher / Subject -->
+  <div x-show="tab === 'entities'" x-cloak class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <form method="post" action="{{ admin_path }}/authors/new" class="literary-card rounded-2xl p-6 space-y-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <h3 class="font-serif-en text-xl font-bold text-[#1E1915]">Add Author</h3>
+      <input type="text" name="name_en" required placeholder="English Name (e.g., Sarat Chandra)" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      <input type="text" name="name_bn" required placeholder="বাংলা নাম (যেমন: শরৎচন্দ্র চট্টোপাধ্যায়)" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      <input type="text" name="era_or_tag" placeholder="Era / Tag (e.g., Classic Novelist)" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      <textarea name="bio_en" rows="2" placeholder="Short biography (English)" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-[#7A2822] text-[#FAF6EE] text-xs font-semibold hover:bg-[#5C1C17]">Save Author</button>
+    </form>
+
+    <form method="post" action="{{ admin_path }}/publishers/new" class="literary-card rounded-2xl p-6 space-y-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <h3 class="font-serif-en text-xl font-bold text-[#1E1915]">Add Publisher</h3>
+      <input type="text" name="name_en" required placeholder="English Name" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      <input type="text" name="name_bn" required placeholder="বাংলা নাম" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      <input type="text" name="location" value="Dhaka" placeholder="City" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-[#7A2822] text-[#FAF6EE] text-xs font-semibold hover:bg-[#5C1C17]">Save Publisher</button>
+    </form>
+
+    <form method="post" action="{{ admin_path }}/categories/new" class="literary-card rounded-2xl p-6 space-y-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <h3 class="font-serif-en text-xl font-bold text-[#1E1915]">Add Subject</h3>
+      <input type="text" name="name_en" required placeholder="Subject Name (English)" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      <input type="text" name="name_bn" required placeholder="বিষয়ের নাম (বাংলা)" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      <textarea name="description_en" rows="2" placeholder="Short description" class="w-full px-3 py-2 rounded-lg bg-[#FAF6EE] border border-[#D8CBB5] text-sm"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-[#7A2822] text-[#FAF6EE] text-xs font-semibold hover:bg-[#5C1C17]">Save Subject</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

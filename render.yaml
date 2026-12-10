@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ahle-kitab-demo
+    runtime: python
+    plan: free
+    healthCheckPath: /healthz
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ADMIN_PATH
+        value: /curator-desk
+      - key: DEMO_SEED_ORDERS
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      # Render will prompt you for these two values when importing the Blueprint
+      # (password must be >= 12 chars with upper, lower, and a number/symbol):
+      - key: DEMO_ADMIN_EMAIL
+        sync: false
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false

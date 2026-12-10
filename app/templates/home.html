@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% from "partials/book_cover.html" import render_cover %}
+{% from "partials/book_card.html" import render_book_card %}
+
+{% block title %}Ahle Kitab · আহলে কিতাব — Curated Bangla &amp; English Literary Bookstore{% endblock %}
+
+{% block content %}
+<!-- ====================================================================== -->
+<!-- HERO FRONTISPIECE: Book of the Month                                   -->
+<!-- ====================================================================== -->
+{% if data.hero_book %}
+{% set hero = data.hero_book %}
+<section
+  class="relative overflow-x-clip border-b border-[#E3D8C5] bg-gradient-to-br from-[#F7F0E4] via-[#FAF6EE] to-[#EFE5D4]"
+  x-data="{
+    heroPayload: {
+      id: {{ hero.id }},
+      slug: {{ hero.slug | tojson }},
+      title_en: {{ hero.title_en | tojson }},
+      title_bn: {{ hero.title_bn | tojson }},
+      author_en: {{ hero.author_name_en | tojson }},
+      author_bn: {{ hero.author_name_bn | tojson }},
+      price: {{ hero.price }},
+      original_price: {{ hero.original_price }},
+      cover_url: {{ hero.cover_url | tojson }},
+      bg_from: {{ hero.palette.bg_from | tojson }},
+      bg_to: {{ hero.palette.bg_to | tojson }},
+      accent: {{ hero.palette.accent | tojson }},
+      text: {{ hero.palette.text | tojson }}
+    }
+  }"
+>
+  <!-- Subtle atmospheric radial wash -->
+  <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#DFBC75]/15 blur-3xl pointer-events-none"></div>
+  <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#7A2822]/10 blur-3xl pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+      <!-- Left Editorial Copy -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#FFFDF9] border border-[#DFBC75]/70 text-xs font-medium text-[#7A2822] shadow-sm">
+          <span class="text-[#B8893A]">✦</span>
+          <span x-text="$store.ak.t('Book of the Month · Collector\'s Frontispiece', 'মাসের নির্বাচিত গ্রন্থ · বিশেষ সংগ্রাহক সংস্করণ')">
+            Book of the Month · Collector's Frontispiece
+          </span>
+        </div>
+
+        <div>
+          <h1 class="font-serif-en text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#1E1915] leading-[1.08]">
+            <span x-show="$store.ak.lang === 'en'">Books Crafted to <span class="italic text-[#7A2822]">Linger</span> on Your Shelf</span>
+            <span x-show="$store.ak.lang === 'bn'" x-cloak class="font-serif-bn text-3xl sm:text-5xl leading-tight">যে বই <span class="text-[#7A2822]">হৃদয়ে ও বুকশেলফে</span> চিরকাল থেকে যায়</span>
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-[#5C5146] max-w-2xl leading-relaxed" x-text="$store.ak.t('A quiet, curated sanctuary for Bangla & English literature—handpicked classics, contemporary fiction, Islamic heritage, and archival editions delivered to your door.', 'বাংলা ও ইংরেজি সাহিত্যের এক শান্ত, নির্বাচিত ভুবন—ধ্রুপদী সাহিত্য, সমকালীন উপন্যাস, ইসলামি ঐতিহ্য এবং অভিজাত হার্ডকভার সংস্করণ সরাসরি আপনার পাঠঘরে।')">
+            A quiet, curated sanctuary for Bangla &amp; English literature—handpicked classics, contemporary fiction, Islamic heritage, and archival editions.
+          </p>
+        </div>
+
+        <!-- Featured Book Highlight Card -->
+        <div class="literary-card rounded-2xl p-5 sm:p-6 bg-[#FFFDF9]/90 border-[#DFBC75]/50">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] uppercase tracking-[0.2em] text-[#B8893A] font-semibold" x-text="$store.ak.t('Now Featuring', 'এবারের বিশেষ গ্রন্থ')">Now Featuring</span>
+            <span class="text-xs text-[#2D5A3C] font-medium">
+              {{ hero.binding }} · {{ hero.pages }} <span x-text="$store.ak.t('pages', 'পৃষ্ঠা')">pages</span>
+            </span>
+          </div>
+
+          <a href="/books/{{ hero.slug }}" class="group inline-block">
+            <h2 class="font-serif-bn text-2xl sm:text-3xl font-bold text-[#1E1915] group-hover:text-[#7A2822] transition">
+              <span x-text="$store.ak.t({{ hero.title_en | tojson }}, {{ hero.title_bn | tojson }})">{{ hero.title_en }}</span>
+            </h2>
+          </a>
+          <p class="text-sm text-[#7A2822] mt-0.5 font-medium">
+            <span x-text="$store.ak.t('by ', 'লেখক: ')">by </span>
+            <a href="/authors/{{ hero.author_slug }}" class="hover:underline" x-text="$store.ak.t({{ hero.author_name_en | tojson }}, {{ hero.author_name_bn | tojson }})">{{ hero.author_name_en }}</a>
+          </p>
+
+          <p class="text-sm text-[#5C5146] italic mt-3 leading-relaxed border-l-2 border-[#DFBC75] pl-3.5" x-text="$store.ak.t({{ hero.curator_note_en | tojson }}, {{ hero.curator_note_bn | tojson }})">
+            {{ hero.curator_note_en }}
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              @click="$store.ak.addToCart(heroPayload, true)"
+              class="px-6 py-3 rounded-xl bg-[#7A2822] hover:bg-[#5C1C17] text-[#FAF6EE] text-sm font-semibold shadow-md transition inline-flex items-center gap-2"
+            >
+              <span x-text="$store.ak.t('Add to Book Bag', 'ব্যাগে রাখুন')">Add to Book Bag</span>
+              <span class="text-[#DFBC75]">·</span>
+              <span x-text="$store.ak.money({{ hero.price }})">৳{{ hero.price }}</span>
+            </button>
+
+            <button
+              type="button"
+              @click="$store.ak.openReader({{ hero.slug | tojson }})"
+              class="px-5 py-3 rounded-xl bg-[#FAF6EE] hover:bg-[#1E1915] hover:text-[#FAF6EE] text-[#1E1915] border border-[#D8CBB5] text-sm font-semibold transition inline-flex items-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
+              </svg>
+              <span x-text="$store.ak.t('Look Inside', 'একটু পড়ে দেখুন')">Look Inside</span>
+            </button>
+
+            <a href="/books" class="text-sm font-semibold text-[#7A2822] hover:underline ml-1" x-text="$store.ak.t('Browse all {{ data.stats.total_books }} titles →', 'সকল বই দেখুন →')">
+              Browse all {{ data.stats.total_books }} titles →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 3D Hardcover Pedestal -->
+      <div class="lg:col-span-5 flex flex-col items-center justify-center">
+        <div class="relative w-[205px] sm:w-[275px]">
+          <!-- Decorative brass ring backdrop -->
+          <div class="absolute -inset-5 sm:-inset-6 rounded-full border border-[#DFBC75]/45 pointer-events-none"></div>
+          <div class="hidden sm:block absolute -inset-11 rounded-full border border-[#DFBC75]/20 pointer-events-none"></div>
+
+          {% if hero.discount_percent > 0 %}
+            <div class="discount-seal absolute -top-4 -right-4 z-30 w-16 h-16 rounded-full flex flex-col items-center justify-center text-center leading-tight">
+              <span class="text-sm font-bold" x-text="$store.ak.digits('{{ hero.discount_percent }}') + '%'">{{ hero.discount_percent }}%</span>
+              <span class="text-[9px] uppercase tracking-wider opacity-90" x-text="$store.ak.t('Off', 'ছাড়')">Off</span>
+            </div>
+          {% endif %}
+
+          <a href="/books/{{ hero.slug }}" class="block group">
+            {{ render_cover(hero, 'hero') }}
+          </a>
+
+          <!-- Subtle edition pedestal caption -->
+          <div class="mt-6 text-center">
+            <div class="text-xs uppercase tracking-[0.22em] text-[#63574B]">
+              {{ hero.publisher_name_en }} · {{ hero.publication_year }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ====================================================================== -->
+<!-- LITERARY TRUST & CURATION BAR                                          -->
+<!-- ====================================================================== -->
+<section class="border-b border-[#E3D8C5] bg-[#FFFDF9]/80">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm text-[#3D342C]">
+    <div class="flex items-center gap-3">
+      <span class="w-9 h-9 rounded-full bg-[#F2EADF] text-[#7A2822] flex items-center justify-center shrink-0">✦</span>
+      <div>
+        <div class="font-semibold text-[#1E1915]" x-text="$store.ak.t('Books Only, Always', 'শুধুমাত্র বইয়ের ভুবন')">Books Only, Always</div>
+        <div class="text-xs text-[#63574B]" x-text="$store.ak.t('Curated Bangla & English catalog', 'নির্বাচিত বাংলা ও ইংরেজি সংগ্রহ')">Curated Bangla &amp; English catalog</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="w-9 h-9 rounded-full bg-[#F2EADF] text-[#7A2822] flex items-center justify-center shrink-0">📖</span>
+      <div>
+        <div class="font-semibold text-[#1E1915]" x-text="$store.ak.t('Look Inside Previews', 'পড়ে দেখার সুবিধা')">Look Inside Previews</div>
+        <div class="text-xs text-[#63574B]" x-text="$store.ak.t('Sample pages on every title', 'প্রতিটি বইয়ে নমুনা পৃষ্ঠা')">Sample pages on every title</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="w-9 h-9 rounded-full bg-[#F2EADF] text-[#7A2822] flex items-center justify-center shrink-0">✉</span>
+      <div>
+        <div class="font-semibold text-[#1E1915]" x-text="$store.ak.t('Archival Wrapping', 'সুরক্ষিত ও নান্দনিক মোড়ক')">Archival Wrapping</div>
+        <div class="text-xs text-[#63574B]" x-text="$store.ak.t('Kraft paper & corner protection', 'যত্নশীল প্যাকেজিং ও বুকমার্ক')">Kraft paper &amp; corner protection</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="w-9 h-9 rounded-full bg-[#F2EADF] text-[#7A2822] flex items-center justify-center shrink-0">৳</span>
+      <div>
+        <div class="font-semibold text-[#1E1915]" x-text="$store.ak.t('COD, bKash & Nagad', 'ক্যাশ অন ডেলিভারি ও বিকাশ')">COD, bKash &amp; Nagad</div>
+        <div class="text-xs text-[#63574B]" x-text="$store.ak.t('Nationwide Bangladesh delivery', 'সারাদেশে দ্রুত হোম ডেলিভারি')">Nationwide Bangladesh delivery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- BROWSE BY SUBJECT PAVILIONS                                            -->
+<!-- ====================================================================== -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+    <div>
+      <span class="text-[11px] uppercase tracking-[0.22em] text-[#B8893A] font-semibold" x-text="$store.ak.t('Browse By Subject', 'বিষয়ভিত্তিক সংগ্রহ')">Browse By Subject</span>
+      <h2 class="font-serif-en text-3xl sm:text-4xl font-bold text-[#1E1915] mt-1" x-text="$store.ak.t('Explore Our Reading Rooms', 'বিষয় অনুযায়ী বই খুঁজুন')">Explore Our Reading Rooms</h2>
+    </div>
+    <a href="/books" class="text-sm font-semibold text-[#7A2822] hover:underline" x-text="$store.ak.t('View Full Library →', 'সম্পূর্ণ তালিকা দেখুন →')">View Full Library →</a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for cat in data.categories %}
+      <a href="/books?category={{ cat.slug }}" class="group literary-card rounded-2xl p-6 flex items-start justify-between gap-4 hover:-translate-y-0.5">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[#B8893A] text-sm">✦</span>
+            <h3 class="font-serif-bn text-xl font-bold text-[#1E1915] group-hover:text-[#7A2822] transition" x-text="$store.ak.t({{ cat.name_en | tojson }}, {{ cat.name_bn | tojson }})">
+              {{ cat.name_en }}
+            </h3>
+          </div>
+          <p class="text-xs text-[#7A2822]/85 mt-0.5 font-medium" x-text="$store.ak.t({{ cat.name_bn | tojson }}, {{ cat.name_en | tojson }})">{{ cat.name_bn }}</p>
+          <p class="text-xs text-[#63574B] mt-2.5 leading-relaxed line-clamp-2" x-text="$store.ak.t({{ cat.description_en | tojson }}, {{ cat.description_bn | tojson }})">
+            {{ cat.description_en }}
+          </p>
+        </div>
+        <span class="shrink-0 px-2.5 py-1 rounded-full bg-[#F2EADF] text-[#1E1915] text-xs font-semibold group-hover:bg-[#7A2822] group-hover:text-[#FAF6EE] transition">
+          {{ cat.book_count }}
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- THE EDITOR'S TABLE (CURATOR PICKS)                                     -->
+<!-- ====================================================================== -->
+<section class="bg-[#F2EADF]/70 border-y border-[#E3D8C5] py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <div class="ornament-rule text-xs uppercase tracking-[0.25em] font-semibold mb-2">
+        <span x-text="$store.ak.t('The Editor\'s Table', 'সম্পাদকের পছন্দ')">The Editor's Table</span>
+      </div>
+      <h2 class="font-serif-en text-3xl sm:text-4xl font-bold text-[#1E1915]" x-text="$store.ak.t('Handpicked Editions for Slow Reading', 'মনোযোগী পাঠকের জন্য নির্বাচিত সংকলন')">Handpicked Editions for Slow Reading</h2>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+      {% for book in data.curator_picks %}
+        {{ render_book_card(book) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- BESTSELLERS & READER FAVORITES                                         -->
+<!-- ====================================================================== -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+    <div>
+      <span class="text-[11px] uppercase tracking-[0.22em] text-[#B8893A] font-semibold" x-text="$store.ak.t('Most Cherished', 'সর্বাধিক সংগৃহীত')">Most Cherished</span>
+      <h2 class="font-serif-en text-3xl sm:text-4xl font-bold text-[#1E1915] mt-1" x-text="$store.ak.t('Reader Favorites & Bestsellers', 'পাঠকপ্রিয় ও সেরা বিক্রীত বই')">Reader Favorites &amp; Bestsellers</h2>
+    </div>
+    <a href="/books?shelf=bestsellers" class="text-sm font-semibold text-[#7A2822] hover:underline" x-text="$store.ak.t('See All Bestsellers →', 'সব জনপ্রিয় বই দেখুন →')">See All Bestsellers →</a>
+  </div>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+    {% for book in data.bestsellers %}
+      {{ render_book_card(book) }}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- AUTHOR SPOTLIGHT GALLERY                                               -->
+<!-- ====================================================================== -->
+<section class="bg-[#1E1915] text-[#FAF6EE] py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <span class="text-[11px] uppercase tracking-[0.22em] text-[#DFBC75] font-semibold" x-text="$store.ak.t('Shop By Author', 'লেখক অনুযায়ী খুঁজুন')">Shop By Author</span>
+        <h2 class="font-serif-en text-3xl sm:text-4xl font-bold mt-1" x-text="$store.ak.t('Voices Across Generations', 'কালজয়ী লেখকবৃন্দ')">Voices Across Generations</h2>
+      </div>
+      <a href="/authors" class="text-sm font-semibold text-[#DFBC75] hover:underline" x-text="$store.ak.t('All Authors Directory →', 'সকল লেখক দেখুন →')">All Authors Directory →</a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for author in data.featured_authors %}
+        <a href="/authors/{{ author.slug }}" class="group rounded-2xl p-5 bg-[#29221D] border border-[#3C3129] hover:border-[#DFBC75]/60 transition flex items-start gap-4">
+          <div
+            class="w-14 h-14 rounded-full shrink-0 flex items-center justify-center font-serif-en text-xl font-bold text-[#FAF6EE] shadow-inner border border-[#DFBC75]/45"
+            style="background-color: {{ author.accent_color }};"
+          >
+            {{ author.initials }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 class="font-serif-bn text-lg font-semibold text-[#FAF6EE] group-hover:text-[#DFBC75] transition truncate" x-text="$store.ak.t({{ author.name_en | tojson }}, {{ author.name_bn | tojson }})">
+              {{ author.name_en }}
+            </h3>
+            <p class="text-xs text-[#DFBC75]/80 mt-0.5">{{ author.era_or_tag }}</p>
+            <p class="text-xs text-[#C7B9A5] mt-2 line-clamp-2 leading-relaxed" x-text="$store.ak.t({{ author.bio_en | tojson }}, {{ author.bio_bn | tojson }})">
+              {{ author.bio_en }}
+            </p>
+            <div class="mt-2.5 text-[11px] text-[#DFBC75] font-medium">
+              {{ author.book_count }} <span x-text="$store.ak.t('{{ 'edition' if author.book_count == 1 else 'editions' }} available →', 'টি সংস্করণ দেখুন →')">{{ 'edition' if author.book_count == 1 else 'editions' }} available →</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- NEW ARRIVALS & PRE-ORDER EDITIONS                                      -->
+<!-- ====================================================================== -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+    <div>
+      <span class="text-[11px] uppercase tracking-[0.22em] text-[#B8893A] font-semibold" x-text="$store.ak.t('Fresh From The Bindery', 'নতুন প্রকাশনা')">Fresh From The Bindery</span>
+      <h2 class="font-serif-en text-3xl sm:text-4xl font-bold text-[#1E1915] mt-1" x-text="$store.ak.t('New Arrivals & Pre-Orders', 'নতুন ও প্রি-অর্ডারের বই')">New Arrivals &amp; Pre-Orders</h2>
+    </div>
+    <a href="/books?shelf=new" class="text-sm font-semibold text-[#7A2822] hover:underline" x-text="$store.ak.t('Explore New Editions →', 'সব নতুন বই দেখুন →')">Explore New Editions →</a>
+  </div>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+    {% for book in data.new_arrivals[:4] %}
+      {{ render_book_card(book) }}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- PUBLISHING HOUSES STRIP                                                -->
+<!-- ====================================================================== -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+  <div class="literary-card rounded-2xl p-8 bg-[#F6EFE3]">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div>
+        <h3 class="font-serif-en text-2xl font-bold text-[#1E1915]" x-text="$store.ak.t('Esteemed Publishing Houses', 'স্বনামধন্য প্রকাশনী সমূহ')">Esteemed Publishing Houses</h3>
+        <p class="text-xs text-[#63574B]" x-text="$store.ak.t('Browse authentic print editions directly by imprint.', 'প্রকাশনী অনুযায়ী প্রামাণ্য মুদ্রিত সংস্করণ খুঁজুন।')">Browse authentic print editions directly by imprint.</p>
+      </div>
+      <a href="/publishers" class="text-xs font-semibold text-[#7A2822] hover:underline" x-text="$store.ak.t('All Publishers →', 'সকল প্রকাশনী →')">All Publishers →</a>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {% for pub in data.publishers %}
+        <a href="/publishers/{{ pub.slug }}" class="bg-[#FFFDF9] hover:bg-[#1E1915] hover:text-[#FAF6EE] border border-[#E3D8C5] rounded-xl p-4 text-center transition group">
+          <div class="font-serif-bn font-semibold text-sm leading-snug" x-text="$store.ak.t({{ pub.name_en | tojson }}, {{ pub.name_bn | tojson }})">{{ pub.name_en }}</div>
+          <div class="text-[11px] text-[#63574B] group-hover:text-[#DFBC75] mt-1">Est. {{ pub.established_year }} · {{ pub.book_count }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

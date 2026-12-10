@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed · {{ order.order_number }} — Ahle Kitab{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="literary-card rounded-3xl p-8 sm:p-10 bg-[#FFFDF9] relative overflow-hidden">
+    <div class="text-center pb-7 border-b border-[#E3D8C5]">
+      <div class="w-14 h-14 rounded-full bg-[#2D5A3C]/12 text-[#2D5A3C] mx-auto flex items-center justify-center text-2xl mb-4 border border-[#2D5A3C]/30">✓</div>
+      <div class="text-[11px] uppercase tracking-[0.22em] text-[#B8893A] font-semibold" x-text="$store.ak.t('Order Confirmed', 'অর্ডার নিশ্চিত হয়েছে')">Order Confirmed</div>
+      <h1 class="font-serif-en text-3xl sm:text-4xl font-bold text-[#1E1915] mt-1" x-text="$store.ak.t('Thank You, ' + {{ order.customer_name | tojson }}, 'ধন্যবাদ, ' + {{ order.customer_name | tojson }})">Thank You, {{ order.customer_name }}</h1>
+      <p class="text-sm text-[#5C5146] mt-2">
+        <span x-text="$store.ak.t('Your books are being carefully wrapped for dispatch. Order reference:', 'আপনার বইগুলো যত্নসহকারে প্যাকেজিংয়ের জন্য প্রস্তুতি নিচ্ছে। অর্ডার নম্বর:')"></span>
+        <strong class="text-[#7A2822] font-mono ml-1">{{ order.order_number }}</strong>
+      </p>
+    </div>
+
+    <!-- Order Meta -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-b border-[#E3D8C5] text-xs">
+      <div>
+        <div class="text-[#63574B]">Order Number</div>
+        <div class="font-mono font-bold text-[#1E1915] mt-0.5">{{ order.order_number }}</div>
+      </div>
+      <div>
+        <div class="text-[#63574B]">Status</div>
+        <div class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-[#F2EADF] text-[#7A2822] font-semibold">{{ order.status }}</div>
+      </div>
+      <div>
+        <div class="text-[#63574B]">Payment</div>
+        <div class="font-semibold text-[#1E1915] mt-0.5">{{ order.payment_method }}</div>
+      </div>
+      <div>
+        <div class="text-[#63574B]">Destination</div>
+        <div class="font-semibold text-[#1E1915] mt-0.5">{{ order.city }}</div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="py-6 border-b border-[#E3D8C5] space-y-3">
+      <h2 class="font-serif-en text-xl font-bold text-[#1E1915]" x-text="$store.ak.t('Volumes Reserved', 'অর্ডারকৃত বইসমূহ')">Volumes Reserved</h2>
+      {% for item in order.line_items %}
+        <div class="flex items-center justify-between text-sm py-1.5">
+          <div>
+            <div class="font-serif-bn font-semibold text-[#1E1915]">{{ item.book_title_bn }} <span class="font-serif-en italic font-normal text-[#5C5146]">· {{ item.book_title_en }}</span></div>
+            <div class="text-xs text-[#63574B]">{{ item.quantity }} × ৳{{ item.unit_price }}</div>
+          </div>
+          <div class="font-semibold text-[#1E1915]">৳{{ item.unit_price * item.quantity }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Totals & Address -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 text-sm">
+      <div class="text-xs text-[#5C5146] space-y-1">
+        <div class="font-semibold text-[#1E1915] uppercase tracking-wider mb-1">Delivery Address</div>
+        <div>{{ order.customer_name }}</div>
+        <div>{{ order.phone }}</div>
+        <div>{{ order.address }}, {{ order.city }}</div>
+        {% if order.notes %}
+          <div class="italic text-[#7A2822] pt-1">Note: {{ order.notes }}</div>
+        {% endif %}
+      </div>
+
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-[#5C5146]"><span>Subtotal</span><span>৳{{ order.subtotal }}</span></div>
+        {% if order.discount_amount > 0 %}
+          <div class="flex justify-between text-[#2D5A3C]"><span>Discount ({{ order.promo_code }})</span><span>−৳{{ order.discount_amount }}</span></div>
+        {% endif %}
+        <div class="flex justify-between text-[#5C5146]"><span>Delivery</span><span>{% if order.shipping_fee == 0 %}Free{% else %}৳{{ order.shipping_fee }}{% endif %}</span></div>
+        <div class="flex justify-between pt-2 border-t border-[#E3D8C5] text-base font-bold text-[#1E1915]">
+          <span>Total</span>
+          <span class="text-[#7A2822]">৳{{ order.total }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 pt-6 border-t border-[#E3D8C5] flex flex-wrap items-center justify-between gap-3 no-print">
+      <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl border border-[#D8CBB5] hover:border-[#1E1915] text-xs font-semibold text-[#1E1915] transition">
+        Print Receipt
+      </button>
+      <div class="flex items-center gap-3">
+        <a href="/track-order?order_number={{ order.order_number }}" class="px-5 py-2.5 rounded-xl bg-[#F2EADF] hover:bg-[#E8DEC9] text-xs font-semibold text-[#1E1915] transition">Track Status</a>
+        <a href="/books" class="px-5 py-2.5 rounded-xl bg-[#7A2822] hover:bg-[#5C1C17] text-xs font-semibold text-[#FAF6EE] transition">Continue Reading →</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

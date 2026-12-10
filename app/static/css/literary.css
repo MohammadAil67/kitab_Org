@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Ahle Kitab (আহলে কিতাব) — Warm Literary Heritage Design System
+   ========================================================================== */
+
+:root {
+  --parchment: #FAF6EE;
+  --linen: #F2EADF;
+  --linen-deep: #E8DEC9;
+  --ivory: #FFFDF9;
+  --ink: #1E1915;
+  --ink-soft: #3D342C;
+  --umber: #63574B;
+  --border-warm: #E3D8C5;
+  --oxblood: #7A2822;
+  --oxblood-dark: #5C1C17;
+  --brass: #B8893A;
+  --brass-light: #DFBC75;
+  --sage: #2D5A3C;
+  --shadow-sepia-sm: 0 2px 10px -2px rgba(42, 28, 17, 0.08);
+  --shadow-sepia-md: 0 12px 28px -8px rgba(42, 28, 17, 0.14);
+  --shadow-sepia-lg: 0 22px 45px -12px rgba(34, 21, 12, 0.24);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--parchment);
+  color: var(--ink);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+  background-color: var(--parchment);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Subtle cotton paper grain texture across background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+main, header, footer, aside {
+  position: relative;
+  z-index: 1;
+}
+
+.font-serif-en {
+  font-family: 'Cormorant Garamond', Georgia, Cambria, serif;
+}
+
+.font-serif-bn {
+  font-family: 'Noto Serif Bengali', 'Cormorant Garamond', Georgia, serif;
+  line-height: 1.5;
+}
+
+.font-sans-bn {
+  font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Editorial ornamental divider */
+.ornament-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--brass);
+}
+.ornament-rule::before,
+.ornament-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-warm), var(--brass-light), var(--border-warm), transparent);
+}
+
+/* ==========================================================================
+   3D Tactile Hardcover Book Cover System
+   ========================================================================== */
+.book-stage {
+  perspective: 1100px;
+}
+
+.book-volume {
+  position: relative;
+  aspect-ratio: 2 / 3.02;
+  border-radius: 3px 8px 8px 3px;
+  transform-style: preserve-3d;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow:
+    -3px 4px 10px rgba(30, 20, 12, 0.16),
+    4px 12px 24px -6px rgba(30, 20, 12, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  user-select: none;
+}
+
+.group:hover .book-volume,
+.book-volume:hover {
+  transform: translateY(-7px) rotateY(-5deg);
+  box-shadow:
+    -6px 10px 18px rgba(30, 20, 12, 0.18),
+    10px 24px 36px -10px rgba(30, 20, 12, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Hero enlarged book volume */
+.book-volume-hero {
+  border-radius: 4px 12px 12px 4px;
+  box-shadow:
+    -8px 10px 22px rgba(30, 20, 12, 0.22),
+    14px 28px 50px -12px rgba(26, 16, 10, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.book-volume-hero:hover {
+  transform: translateY(-6px) rotateY(-7deg);
+}
+
+/* Spine hinge lighting crease on left side of every book */
+.book-spine-crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 16px;
+  pointer-events: none;
+  z-index: 10;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.32) 0%,
+    rgba(255, 255, 255, 0.14) 22%,
+    rgba(0, 0, 0, 0.22) 48%,
+    rgba(255, 255, 255, 0.12) 66%,
+    rgba(0, 0, 0, 0.0) 100%
+  );
+}
+
+/* Subtle cloth weave sheen over artisanal covers */
+.book-cloth-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 82% 14%, rgba(255, 248, 232, 0.14), transparent 52%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Stacked ivory page-edge illusion behind right side of cover */
+.book-page-edge {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: -5px;
+  width: 6px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #F6EFE2 0px,
+    #F6EFE2 1px,
+    #DFD4C0 1px,
+    #DFD4C0 2px
+  );
+  box-shadow: 2px 3px 6px rgba(30, 20, 12, 0.14);
+  z-index: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .book-page-edge {
+  transform: translateY(-7px);
+}
+
+/* Subtle foil inner frame inside clothbound cover */
+.cover-foil-frame {
+  position: absolute;
+  inset: 10px 10px 10px 20px;
+  border: 1px solid currentColor;
+  opacity: 0.38;
+  pointer-events: none;
+  z-index: 4;
+}
+.cover-foil-frame::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 0.5px solid currentColor;
+  opacity: 0.55;
+}
+
+/* Wax-seal style discount tag */
+.discount-seal {
+  background: linear-gradient(135deg, #8E3029 0%, #661D18 100%);
+  color: #FAF3E6;
+  box-shadow: 0 4px 10px rgba(92, 28, 23, 0.32), inset 0 0 0 1px rgba(223, 188, 117, 0.45);
+}
+
+/* Refined card hover surface */
+.literary-card {
+  background-color: var(--ivory);
+  border: 1px solid var(--border-warm);
+  box-shadow: var(--shadow-sepia-sm);
+  transition: border-color 0.25s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+.literary-card:hover {
+  border-color: #D2C0A4;
+  box-shadow: var(--shadow-sepia-md);
+}
+
+/* Look Inside reader themes */
+.reader-cream {
+  background-color: #FCF8F0;
+  color: #1E1915;
+}
+.reader-sepia {
+  background-color: #EFE5D1;
+  color: #2C2117;
+}
+.reader-night {
+  background-color: #1E1A17;
+  color: #EAE0D0;
+}
+
+/* Custom warm scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--linen);
+}
+::-webkit-scrollbar-thumb {
+  background: #C7B79E;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--umber);
+}
+
+/* Alpine cloak */
+[x-cloak] {
+  display: none !important;
+}
+
+/* HTMX loading indicator */
+.htmx-indicator {
+  opacity: 0;
+  transition: opacity 200ms ease-in;
+}
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  opacity: 1;
+}
+
+/* Print receipt formatting */
+@media print {
+  header, footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+}

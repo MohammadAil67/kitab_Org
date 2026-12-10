@@ -1,0 +1,137 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Security & Audit Log — Curator's Desk{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E3D8C5]">
+    <div>
+      <span class="text-[11px] uppercase tracking-[0.22em] text-[#B8893A] font-semibold">Access Control</span>
+      <h1 class="font-serif-en text-4xl font-bold text-[#1E1915]">Security, Sessions &amp; Audit Log</h1>
+      <p class="text-xs text-[#63574B] mt-1">
+        Private URL: <code class="bg-[#F2EADF] px-1.5 py-0.5 rounded font-mono text-[#7A2822]">{{ admin_path }}</code> ·
+        Idle timeout: {{ idle_minutes }}m · Max session: {{ max_hours }}h
+      </p>
+    </div>
+    <a href="{{ admin_path }}" class="px-4 py-2 rounded-xl bg-[#FFFDF9] border border-[#D8CBB5] text-xs font-semibold text-[#1E1915] hover:bg-[#F2EADF] transition">← Back to Dashboard</a>
+  </div>
+
+  {% if msg %}
+    <div class="p-4 rounded-2xl bg-[#2D5A3C]/10 border border-[#2D5A3C]/30 text-sm text-[#2D5A3C] font-medium">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+    <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-900 font-medium">{{ err }}</div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- Left: Change Password -->
+    <section class="lg:col-span-5 literary-card rounded-2xl p-6 space-y-4">
+      <div>
+        <h2 class="font-serif-en text-2xl font-bold text-[#1E1915]">Rotate Password</h2>
+        <p class="text-xs text-[#63574B] mt-0.5">Minimum {{ min_pw_len }} characters with uppercase, lowercase, and a number or symbol. Rotating revokes all other active sessions.</p>
+      </div>
+
+      <form method="post" action="{{ admin_path }}/security/password" class="space-y-3.5">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div>
+          <label class="block text-xs font-semibold text-[#5C5146] mb-1">Current Password</label>
+          <input type="password" name="current_password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#5C5146] mb-1">New Strong Password</label>
+          <input type="password" name="new_password" required minlength="{{ min_pw_len }}" autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#5C5146] mb-1">Confirm New Password</label>
+          <input type="password" name="confirm_password" required minlength="{{ min_pw_len }}" autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#7A2822] hover:bg-[#5C1C17] text-[#FAF6EE] text-xs font-semibold shadow-sm transition">
+          Update Password
+        </button>
+      </form>
+    </section>
+
+    <!-- Right: Active Sessions -->
+    <section class="lg:col-span-7 literary-card rounded-2xl p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif-en text-2xl font-bold text-[#1E1915]">Active Sessions ({{ sessions | length }})</h2>
+          <p class="text-xs text-[#63574B] mt-0.5">Server-side revocable sessions for <strong>{{ admin_session.email }}</strong>.</p>
+        </div>
+        <form method="post" action="{{ admin_path }}/security/sessions/revoke-all" onsubmit="return confirm('Sign out every browser/device immediately?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#1E1915] hover:bg-[#7A2822] text-[#FAF6EE] text-xs font-semibold transition">
+            Sign Out All Devices
+          </button>
+        </form>
+      </div>
+
+      <div class="divide-y divide-[#E3D8C5]">
+        {% for s in sessions %}
+          <div class="py-3.5 flex items-start justify-between gap-4 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-semibold text-[#1E1915]">{{ s.ip_address or 'local' }}</span>
+                {% if s.id == admin_session.session_id %}
+                  <span class="px-2 py-0.5 rounded-full bg-[#2D5A3C]/15 text-[#2D5A3C] font-semibold text-[10px]">Current Session</span>
+                {% endif %}
+              </div>
+              <div class="text-[#63574B] truncate mt-0.5 max-w-md">{{ s.user_agent or 'Unknown client' }}</div>
+              <div class="text-[11px] text-[#8A7D6F] mt-1">
+                Started: {{ s.created_at }} UTC · Last seen: {{ s.last_seen_at }} UTC · Expires: {{ s.expires_at }} UTC
+              </div>
+            </div>
+            <form method="post" action="{{ admin_path }}/security/sessions/{{ s.id }}/revoke" class="shrink-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg border border-[#D8CBB5] hover:border-[#7A2822] hover:text-[#7A2822] text-xs font-semibold transition">
+                Revoke
+              </button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Audit Log Table -->
+  <section class="literary-card rounded-2xl overflow-hidden">
+    <div class="px-6 py-4 bg-[#F2EADF] border-b border-[#E3D8C5] flex items-center justify-between">
+      <div>
+        <h2 class="font-serif-en text-2xl font-bold text-[#1E1915]">Recent Security &amp; Activity Audit Log</h2>
+        <p class="text-xs text-[#63574B]">Latest 40 authentication, catalog, and order events (UTC).</p>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-[#FAF6EE] text-[#5C5146] uppercase tracking-wider border-b border-[#E3D8C5]">
+          <tr>
+            <th class="px-5 py-3">Time (UTC)</th>
+            <th class="px-4 py-3">Actor</th>
+            <th class="px-4 py-3">Action</th>
+            <th class="px-4 py-3">Target / Details</th>
+            <th class="px-5 py-3">IP</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E3D8C5]">
+          {% for log in audit_logs %}
+            <tr class="hover:bg-[#FAF6EE]/60">
+              <td class="px-5 py-2.5 font-mono text-[#63574B] whitespace-nowrap">{{ log.created_at }}</td>
+              <td class="px-4 py-2.5 font-medium text-[#1E1915]">{{ log.actor_email or '—' }}</td>
+              <td class="px-4 py-2.5">
+                <span class="px-2 py-0.5 rounded font-mono text-[11px] {% if 'failed' in log.action or 'locked' in log.action or 'deleted' in log.action %}bg-red-100 text-red-900{% elif 'login_success' in log.action %}bg-[#2D5A3C]/15 text-[#2D5A3C]{% else %}bg-[#F2EADF] text-[#3D342C]{% endif %}">
+                  {{ log.action }}
+                </span>
+              </td>
+              <td class="px-4 py-2.5 text-[#3D342C]">{{ log.target or '—' }}</td>
+              <td class="px-5 py-2.5 font-mono text-[#63574B]">{{ log.ip_address or '—' }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="px-5 py-8 text-center text-[#63574B]">No audit entries yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

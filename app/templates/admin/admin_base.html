@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>{% block title %}Curator's Desk — Ahle Kitab{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E1915'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='15' font-weight='bold' fill='%23DFBC75'%3EAK%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/literary.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FAF6EE] text-[#1E1915]">
+
+  {% if admin_session %}
+  <header class="sticky top-0 z-40 bg-[#1E1915] text-[#FAF6EE] border-b-2 border-[#7A2822] shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6 min-w-0">
+        <a href="{{ admin_path }}" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-[#7A2822] text-[#DFBC75] flex items-center justify-center font-serif-en font-bold text-base border border-[#DFBC75]/45">AK</div>
+          <div class="leading-tight">
+            <div class="font-serif-en text-xl font-bold tracking-tight text-[#FAF6EE]">Curator's Desk</div>
+            <div class="text-[10px] uppercase tracking-[0.2em] text-[#DFBC75]/80">Private Backoffice</div>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-1 text-xs font-semibold">
+          <a href="{{ admin_path }}" class="px-3 py-1.5 rounded-lg transition {% if active_nav == 'dashboard' %}bg-[#332A23] text-[#DFBC75]{% else %}text-[#D8CBB5] hover:text-white hover:bg-[#2B231D]{% endif %}">
+            Dashboard
+          </a>
+          <a href="{{ admin_path }}/books/new" class="px-3 py-1.5 rounded-lg transition {% if active_nav == 'new_book' %}bg-[#332A23] text-[#DFBC75]{% else %}text-[#D8CBB5] hover:text-white hover:bg-[#2B231D]{% endif %}">
+            + Add Book
+          </a>
+          <a href="{{ admin_path }}/security" class="px-3 py-1.5 rounded-lg transition {% if active_nav == 'security' %}bg-[#332A23] text-[#DFBC75]{% else %}text-[#D8CBB5] hover:text-white hover:bg-[#2B231D]{% endif %}">
+            Security &amp; Audit
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden sm:block text-right leading-tight">
+          <div class="text-xs font-semibold text-[#FAF6EE]">{{ admin_session.full_name }}</div>
+          <div class="text-[10px] text-[#BFB19B]">{{ admin_session.email }} · {{ admin_session.role }}</div>
+        </div>
+        <a href="/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-[#2B231D] hover:bg-[#3A3028] border border-[#463B32] text-xs font-medium text-[#E8DEC9] transition">
+          Storefront ↗
+        </a>
+        <form method="post" action="{{ admin_path }}/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#7A2822] hover:bg-[#5C1C17] text-xs font-semibold text-[#FAF6EE] transition">
+            Sign Out
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Mobile nav -->
+    <div class="md:hidden border-t border-[#322922] px-4 py-2 flex items-center gap-2 text-xs font-semibold overflow-x-auto">
+      <a href="{{ admin_path }}" class="px-2.5 py-1 rounded bg-[#2B231D] text-[#E8DEC9]">Dashboard</a>
+      <a href="{{ admin_path }}/books/new" class="px-2.5 py-1 rounded bg-[#2B231D] text-[#E8DEC9]">+ Add Book</a>
+      <a href="{{ admin_path }}/security" class="px-2.5 py-1 rounded bg-[#2B231D] text-[#E8DEC9]">Security &amp; Audit</a>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="py-6 text-center text-[11px] text-[#8A7D6F] border-t border-[#E3D8C5]/70 mt-12">
+    Ahle Kitab · Private Curator's Desk · Protected by scrypt, CSRF &amp; revocable sessions
+  </footer>
+
+</body>
+</html>

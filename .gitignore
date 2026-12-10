@@ -1,0 +1,21 @@
+# Python & virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local SQLite database & WAL files
+ahle_kitab.db
+ahle_kitab.db-shm
+ahle_kitab.db-wal
+
+# Environment & IDE files
+.env
+.env.local
+.vscode/
+.idea/
+
+# Local uploaded demo images (keep directory)
+app/static/uploads/*
+!app/static/uploads/.gitkeep

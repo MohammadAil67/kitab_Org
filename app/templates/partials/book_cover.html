@@ -1,0 +1,118 @@
+{# Reusable 3D Clothbound / Photo Book Cover Macro #}
+{% macro render_cover(book, size='md') %}
+  {% set p = book.palette %}
+  {% set is_hero = (size == 'hero') %}
+  {% set is_lg = (size == 'lg') %}
+  {% set is_sm = (size == 'sm') %}
+  <div class="book-stage relative inline-block w-full">
+    {# Stacked ivory page-edge behind right edge #}
+    <div class="book-page-edge"></div>
+
+    <div
+      class="book-volume w-full relative {% if is_hero %}book-volume-hero{% endif %}"
+      style="background: linear-gradient(155deg, {{ p.bg_from }} 0%, {{ p.bg_to }} 100%); color: {{ p.text }};"
+    >
+      {# Left hardcover spine groove lighting #}
+      <div class="book-spine-crease"></div>
+
+      {% if book.cover_url %}
+        <img
+          src="{{ book.cover_url }}"
+          alt="{{ book.title_en }}"
+          class="w-full h-full object-cover relative z-[1]"
+          loading="lazy"
+        />
+      {% else %}
+        {# Cloth weave sheen #}
+        <div class="book-cloth-sheen"></div>
+
+        {# Foil double-line ornamental frame #}
+        <div class="cover-foil-frame" style="color: {{ p.accent }};"></div>
+
+        {# Cover typographic plate #}
+        <div class="relative z-[5] h-full flex flex-col justify-between {% if is_hero or is_lg %}pl-8 pr-6 py-7{% elif is_sm %}pl-4 pr-2.5 py-2.5{% else %}pl-4 pr-2.5 py-3 sm:pl-6 sm:pr-4 sm:py-4{% endif %} text-center">
+
+          {# Top ornament & series mark #}
+          <div class="flex flex-col items-center">
+            {% if not is_sm %}
+              <span
+                class="uppercase tracking-[0.15em] sm:tracking-[0.22em] opacity-80 {% if is_hero or is_lg %}text-[10px]{% else %}text-[6.5px] sm:text-[8px]{% endif %} font-medium truncate max-w-full"
+                style="color: {{ p.accent }};"
+              >
+                {{ book.category_name_en }}
+              </span>
+            {% endif %}
+            <svg
+              class="{% if is_hero or is_lg %}w-12 h-3.5 mt-2{% elif is_sm %}w-5 h-2{% else %}w-9 h-2.5 mt-1.5{% endif %} opacity-80"
+              viewBox="0 0 60 14"
+              fill="none"
+              style="color: {{ p.accent }};"
+            >
+              <line x1="0" y1="7" x2="21" y2="7" stroke="currentColor" stroke-width="0.8"/>
+              <path d="M30 2L34 7L30 12L26 7L30 2Z" stroke="currentColor" stroke-width="0.9" fill="currentColor" fill-opacity="0.25"/>
+              <line x1="39" y1="7" x2="60" y2="7" stroke="currentColor" stroke-width="0.8"/>
+            </svg>
+          </div>
+
+          {# Center Title & Motif #}
+          <div class="my-auto py-1">
+            {# Subtle background medallion motif #}
+            {% if not is_sm %}
+              <div class="flex justify-center mb-2 opacity-75" style="color: {{ p.accent }};">
+                {% if p.motif == 'arch' %}
+                  <svg class="{% if is_hero or is_lg %}w-7 h-7{% else %}w-5 h-5{% endif %}" viewBox="0 0 28 28" fill="none">
+                    <path d="M14 3C9.5 6.5 6.5 10.5 6.5 16.5V24H21.5V16.5C21.5 10.5 18.5 6.5 14 3Z" stroke="currentColor" stroke-width="1"/>
+                    <circle cx="14" cy="14.5" r="2.2" fill="currentColor" fill-opacity="0.5"/>
+                  </svg>
+                {% elif p.motif == 'star' %}
+                  <svg class="{% if is_hero or is_lg %}w-7 h-7{% else %}w-5 h-5{% endif %}" viewBox="0 0 28 28" fill="none">
+                    <path d="M14 2L16.8 11.2L26 14L16.8 16.8L14 26L11.2 16.8L2 14L11.2 11.2L14 2Z" stroke="currentColor" stroke-width="1" fill="currentColor" fill-opacity="0.16"/>
+                  </svg>
+                {% elif p.motif == 'diamond' %}
+                  <svg class="{% if is_hero or is_lg %}w-7 h-7{% else %}w-5 h-5{% endif %}" viewBox="0 0 28 28" fill="none">
+                    <rect x="14" y="3" width="15.5" height="15.5" transform="rotate(45 14 3)" stroke="currentColor" stroke-width="1"/>
+                    <rect x="14" y="8" width="8.5" height="8.5" transform="rotate(45 14 8)" fill="currentColor" fill-opacity="0.22"/>
+                  </svg>
+                {% else %}
+                  <svg class="{% if is_hero or is_lg %}w-7 h-7{% else %}w-5 h-5{% endif %}" viewBox="0 0 28 28" fill="none">
+                    <circle cx="14" cy="14" r="9.5" stroke="currentColor" stroke-width="1"/>
+                    <circle cx="14" cy="14" r="5" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2 2"/>
+                    <circle cx="14" cy="14" r="1.8" fill="currentColor"/>
+                  </svg>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="font-serif-bn font-semibold leading-snug tracking-tight {% if is_hero %}text-2xl sm:text-3xl{% elif is_lg %}text-2xl{% elif is_sm %}text-[10px] leading-tight{% else %}text-xs sm:text-[17px]{% endif %} line-clamp-2">
+              {{ book.title_bn }}
+            </div>
+
+            {% if not is_sm %}
+              <div
+                class="font-serif-en italic mt-0.5 sm:mt-1 leading-tight {% if is_hero or is_lg %}text-base{% else %}text-[9.5px] sm:text-[12px]{% endif %} line-clamp-2 opacity-90"
+                style="color: {{ p.muted }};"
+              >
+                {{ book.title_en }}
+              </div>
+            {% endif %}
+          </div>
+
+          {# Bottom Author & Colophon #}
+          <div class="pt-1 sm:pt-1.5" style="border-top: 1px solid {{ p.accent }}38;">
+            <div class="font-serif-bn {% if is_hero or is_lg %}text-xs{% elif is_sm %}text-[8px] truncate{% else %}text-[8.5px] sm:text-[10.5px] truncate{% endif %} tracking-wide opacity-95">
+              {{ book.author_name_bn }}
+            </div>
+            {% if not is_sm %}
+              <div
+                class="font-serif-en uppercase {% if is_hero or is_lg %}tracking-[0.16em] text-[10px] mt-0.5{% else %}tracking-[0.06em] text-[6.5px] sm:text-[7.5px] mt-0.5{% endif %} opacity-80 truncate"
+                style="color: {{ p.accent }};"
+              >
+                {{ book.author_name_en }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout · চেকআউট — Ahle Kitab{% endblock %}
+
+{% block content %}
+<div
+  class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"
+  x-data="{
+    zone: 'dhaka',
+    payment: 'Cash on Delivery',
+    promoInput: '',
+    promoApplied: '',
+    promoDiscount: 0,
+    promoError: '',
+    submitting: false,
+    errorMsg: '',
+    form: {
+      customer_name: '',
+      phone: '',
+      email: '',
+      city: 'Dhaka',
+      address: '',
+      payment_ref: '',
+      notes: ''
+    },
+    get shippingFee() {
+      if ($store.ak.cartSubtotal >= 1500) return 0;
+      return this.zone === 'dhaka' ? 60 : 110;
+    },
+    get grandTotal() {
+      return Math.max(0, $store.ak.cartSubtotal - this.promoDiscount + this.shippingFee);
+    },
+    async applyPromo() {
+      this.promoError = '';
+      const code = this.promoInput.trim().toUpperCase();
+      if (!code) return;
+      const res = await fetch(`/api/promo/validate?code=${encodeURIComponent(code)}&subtotal=${$store.ak.cartSubtotal}`);
+      const data = await res.json();
+      if (data.valid) {
+        this.promoApplied = data.code;
+        this.promoDiscount = data.discount;
+      } else {
+        this.promoApplied = '';
+        this.promoDiscount = 0;
+        this.promoError = $store.ak.t('Invalid promo code. Try KITAB10 or BOI100.', 'সঠিক প্রোমো কোড নয়। KITAB10 বা BOI100 ব্যবহার করুন।');
+      }
+    },
+    async submitOrder() {
+      this.errorMsg = '';
+      if ($store.ak.cart.length === 0) {
+        this.errorMsg = $store.ak.t('Your book bag is empty.', 'আপনার বইয়ের ব্যাগ খালি।');
+        return;
+      }
+      this.submitting = true;
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...this.form,
+            delivery_zone: this.zone,
+            payment_method: this.payment,
+            promo_code: this.promoApplied,
+            items: $store.ak.cart.map(i => ({ id: i.id, qty: i.qty }))
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          this.errorMsg = data.detail || 'Could not place order.';
+          this.submitting = false;
+          return;
+        }
+        $store.ak.clearCart();
+        window.location.href = `/order/${encodeURIComponent(data.order_number)}`;
+      } catch (e) {
+        this.errorMsg = 'Network error. Please try again.';
+        this.submitting = false;
+      }
+    }
+  }"
+>
+  <div class="mb-8">
+    <span class="text-[11px] uppercase tracking-[0.22em] text-[#B8893A] font-semibold" x-text="$store.ak.t('Order Dispatch', 'অর্ডার সম্পন্ন করুন')">Order Dispatch</span>
+    <h1 class="font-serif-en text-4xl font-bold text-[#1E1915] mt-1" x-text="$store.ak.t('Complete Your Book Order', 'আপনার বইয়ের অর্ডার')">Complete Your Book Order</h1>
+  </div>
+
+  <!-- Empty state -->
+  <template x-if="$store.ak.cart.length === 0">
+    <div class="literary-card rounded-2xl p-12 text-center">
+      <p class="font-serif-en text-2xl text-[#1E1915]" x-text="$store.ak.t('Your Book Bag is currently empty', 'আপনার ব্যাগে এখনো কোনো বই নেই')"></p>
+      <a href="/books" class="inline-block mt-5 px-6 py-3 rounded-xl bg-[#7A2822] text-[#FAF6EE] text-sm font-semibold hover:bg-[#5C1C17] transition" x-text="$store.ak.t('Explore Our Library', 'বইয়ের তালিকা দেখুন')"></a>
+    </div>
+  </template>
+
+  <!-- Checkout Grid -->
+  <div x-show="$store.ak.cart.length > 0" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- Left: Shipping & Payment Form -->
+    <form @submit.prevent="submitOrder()" class="lg:col-span-7 space-y-6">
+      <div class="literary-card rounded-2xl p-6 sm:p-7 space-y-4">
+        <h2 class="font-serif-en text-2xl font-bold text-[#1E1915] border-b border-[#E3D8C5] pb-3" x-text="$store.ak.t('1. Reader & Delivery Details', '১. প্রাপকের ও ডেলিভারির তথ্য')">1. Reader &amp; Delivery Details</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5146] mb-1" x-text="$store.ak.t('Full Name *', 'পূর্ণ নাম *')">Full Name *</label>
+            <input type="text" required x-model="form.customer_name" placeholder="e.g., Tanvir Hasan" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm focus:outline-none focus:border-[#7A2822]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5146] mb-1" x-text="$store.ak.t('Mobile Number *', 'মোবাইল নম্বর *')">Mobile Number *</label>
+            <input type="tel" required x-model="form.phone" placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm focus:outline-none focus:border-[#7A2822]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5146] mb-1" x-text="$store.ak.t('Email (Optional)', 'ইমেইল (ঐচ্ছিক)')">Email (Optional)</label>
+            <input type="email" x-model="form.email" placeholder="reader@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm focus:outline-none focus:border-[#7A2822]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5C5146] mb-1" x-text="$store.ak.t('City / District *', 'শহর / জেলা *')">City / District *</label>
+            <input type="text" required x-model="form.city" placeholder="Dhaka / Chattogram / Sylhet" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm focus:outline-none focus:border-[#7A2822]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#5C5146] mb-1" x-text="$store.ak.t('Delivery Address *', 'সম্পূর্ণ ঠিকানা *')">Delivery Address *</label>
+          <textarea rows="2" required x-model="form.address" placeholder="House, Road, Area / বাসা, রোড, এলাকা..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm focus:outline-none focus:border-[#7A2822]"></textarea>
+        </div>
+
+        <!-- Delivery Zone -->
+        <div>
+          <label class="block text-xs font-semibold text-[#5C5146] mb-2" x-text="$store.ak.t('Delivery Zone', 'ডেলিভারি এলাকা')">Delivery Zone</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" value="dhaka" x-model="zone" class="peer sr-only" />
+              <div class="p-3.5 rounded-xl border border-[#D8CBB5] bg-[#FAF6EE] peer-checked:border-[#7A2822] peer-checked:bg-[#FFFDF9] peer-checked:ring-2 peer-checked:ring-[#7A2822]/15 flex items-center justify-between">
+                <div>
+                  <div class="text-sm font-semibold text-[#1E1915]" x-text="$store.ak.t('Inside Dhaka', 'ঢাকার ভেতরে')">Inside Dhaka</div>
+                  <div class="text-xs text-[#63574B]">1–2 business days</div>
+                </div>
+                <span class="font-bold text-sm text-[#7A2822]" x-text="$store.ak.cartSubtotal >= 1500 ? 'Free' : '৳60'"></span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" value="outside" x-model="zone" class="peer sr-only" />
+              <div class="p-3.5 rounded-xl border border-[#D8CBB5] bg-[#FAF6EE] peer-checked:border-[#7A2822] peer-checked:bg-[#FFFDF9] peer-checked:ring-2 peer-checked:ring-[#7A2822]/15 flex items-center justify-between">
+                <div>
+                  <div class="text-sm font-semibold text-[#1E1915]" x-text="$store.ak.t('Outside Dhaka', 'ঢাকার বাইরে')">Outside Dhaka</div>
+                  <div class="text-xs text-[#63574B]">2–4 business days</div>
+                </div>
+                <span class="font-bold text-sm text-[#7A2822]" x-text="$store.ak.cartSubtotal >= 1500 ? 'Free' : '৳110'"></span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="literary-card rounded-2xl p-6 sm:p-7 space-y-4">
+        <h2 class="font-serif-en text-2xl font-bold text-[#1E1915] border-b border-[#E3D8C5] pb-3" x-text="$store.ak.t('2. Payment Method', '২. পেমেন্ট পদ্ধতি')">2. Payment Method</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {% for pm in ['Cash on Delivery', 'bKash', 'Nagad'] %}
+            <label class="cursor-pointer">
+              <input type="radio" value="{{ pm }}" x-model="payment" class="peer sr-only" />
+              <div class="p-3.5 rounded-xl border border-[#D8CBB5] bg-[#FAF6EE] peer-checked:border-[#7A2822] peer-checked:bg-[#FFFDF9] peer-checked:ring-2 peer-checked:ring-[#7A2822]/15 text-center">
+                <div class="text-sm font-semibold text-[#1E1915]">{{ pm }}</div>
+              </div>
+            </label>
+          {% endfor %}
+        </div>
+
+        <div x-show="payment === 'bKash' || payment === 'Nagad'" x-cloak class="rounded-xl bg-[#F2EADF] p-4 border border-[#DFBC75]/60 space-y-2.5 text-xs text-[#3D342C]">
+          <p>
+            Send <strong class="text-[#7A2822]" x-text="$store.ak.money(grandTotal)"></strong> to Merchant <strong x-text="payment"></strong>: <strong>01700-000890</strong> and enter the Transaction ID below (optional for demo):
+          </p>
+          <input type="text" x-model="form.payment_ref" placeholder="Transaction ID (e.g., BKH829310)" class="w-full px-3.5 py-2 rounded-lg bg-[#FFFDF9] border border-[#D8CBB5] text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#5C5146] mb-1" x-text="$store.ak.t('Gift Note or Delivery Instructions (Optional)', 'উপহার নোট বা বিশেষ নির্দেশনা (ঐচ্ছিক)')">Gift Note / Instructions</label>
+          <input type="text" x-model="form.notes" placeholder="Optional gift wrap or delivery note..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm focus:outline-none focus:border-[#7A2822]" />
+        </div>
+
+        <div x-show="errorMsg" x-cloak class="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800" x-text="errorMsg"></div>
+
+        <button
+          type="submit"
+          :disabled="submitting"
+          class="w-full py-4 rounded-xl bg-[#7A2822] hover:bg-[#5C1C17] text-[#FAF6EE] text-sm font-semibold shadow-lg transition disabled:opacity-60"
+        >
+          <span x-show="!submitting" x-text="$store.ak.t('Confirm & Place Book Order · ' + $store.ak.money(grandTotal), 'অর্ডার নিশ্চিত করুন · ' + $store.ak.money(grandTotal))"></span>
+          <span x-show="submitting" x-cloak>Preparing your order...</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Right (First on Mobile): Order Summary & Promo Code -->
+    <aside class="order-first lg:order-last lg:col-span-5 literary-card rounded-2xl p-5 sm:p-7 lg:sticky lg:top-36 space-y-5">
+      <h2 class="font-serif-en text-2xl font-bold text-[#1E1915] border-b border-[#E3D8C5] pb-3" x-text="$store.ak.t('Order Summary', 'অর্ডার বিবরণী')">Order Summary</h2>
+
+      <div class="space-y-3.5 max-h-80 overflow-y-auto pr-1">
+        <template x-for="item in $store.ak.cart" :key="item.id">
+          <div class="flex items-center justify-between gap-3 text-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-14 rounded-[2px] shrink-0 flex items-center justify-center p-1 text-center shadow-sm" :style="`background: linear-gradient(155deg, ${item.bg_from}, ${item.bg_to}); color: ${item.text}`">
+                <span class="font-serif-bn text-[8px] line-clamp-2" x-text="item.title_bn"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="font-serif-bn font-semibold text-[#1E1915] truncate" x-text="$store.ak.t(item.title_en, item.title_bn)"></div>
+                <div class="text-xs text-[#63574B]" x-text="$store.ak.digits(item.qty) + ' × ' + $store.ak.money(item.price)"></div>
+              </div>
+            </div>
+            <div class="font-semibold text-[#1E1915] shrink-0" x-text="$store.ak.money(item.price * item.qty)"></div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Promo Code -->
+      <div class="pt-4 border-t border-[#E3D8C5]">
+        <div class="flex gap-2">
+          <input type="text" x-model="promoInput" placeholder="Promo code (KITAB10)" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-xs uppercase focus:outline-none focus:border-[#7A2822]" />
+          <button type="button" @click="applyPromo()" class="px-4 py-2.5 rounded-xl bg-[#1E1915] hover:bg-[#7A2822] text-[#FAF6EE] text-xs font-semibold shrink-0 transition" x-text="$store.ak.t('Apply', 'প্রয়োগ')">Apply</button>
+        </div>
+        <p x-show="promoApplied" x-cloak class="text-xs text-[#2D5A3C] font-medium mt-1.5">
+          ✦ Code <strong x-text="promoApplied"></strong> applied!
+        </p>
+        <p x-show="promoError" x-cloak class="text-xs text-[#7A2822] mt-1.5" x-text="promoError"></p>
+      </div>
+
+      <!-- Totals -->
+      <div class="pt-4 border-t border-[#E3D8C5] space-y-2 text-sm">
+        <div class="flex justify-between text-[#5C5146]">
+          <span x-text="$store.ak.t('Subtotal', 'বইয়ের মূল্য')">Subtotal</span>
+          <span x-text="$store.ak.money($store.ak.cartSubtotal)"></span>
+        </div>
+        <div x-show="promoDiscount > 0" class="flex justify-between text-[#2D5A3C]">
+          <span x-text="$store.ak.t('Promo Savings', 'প্রোমো ছাড়')">Promo Savings</span>
+          <span x-text="'−' + $store.ak.money(promoDiscount)"></span>
+        </div>
+        <div class="flex justify-between text-[#5C5146]">
+          <span x-text="$store.ak.t('Delivery Fee', 'ডেলিভারি চার্জ')">Delivery Fee</span>
+          <span x-text="shippingFee === 0 ? $store.ak.t('Complimentary', 'ফ্রি') : $store.ak.money(shippingFee)"></span>
+        </div>
+        <div class="flex justify-between items-baseline pt-3 border-t border-[#E3D8C5] text-base font-bold text-[#1E1915]">
+          <span x-text="$store.ak.t('Total Payable', 'সর্বমোট')">Total Payable</span>
+          <span class="text-xl text-[#7A2822]" x-text="$store.ak.money(grandTotal)"></span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

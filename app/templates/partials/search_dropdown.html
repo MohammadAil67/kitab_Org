@@ -1,0 +1,51 @@
+{% if results.books or results.authors %}
+<div class="bg-[#FFFDF9] border border-[#D8CBB5] rounded-xl shadow-2xl overflow-hidden divide-y divide-[#E3D8C5]">
+  {% if results.books %}
+    <div class="p-2">
+      <div class="px-2.5 py-1 text-[10px] uppercase tracking-widest text-[#63574B] font-semibold" x-text="$store.ak.t('Books', 'বইসমূহ')">Books</div>
+      {% for b in results.books %}
+        <a href="/books/{{ b.slug }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg hover:bg-[#F2EADF] transition">
+          <div
+            class="w-9 h-12 rounded-[2px] shrink-0 flex items-center justify-center text-[7.5px] font-serif-bn font-semibold shadow-sm border border-black/10 overflow-hidden px-1"
+            style="background: linear-gradient(155deg, {{ b.palette.bg_from }}, {{ b.palette.bg_to }}); color: {{ b.palette.text }};"
+          >
+            {% if b.cover_url %}
+              <img src="{{ b.cover_url }}" alt="{{ b.title_en }}" class="w-full h-full object-cover" />
+            {% else %}
+              <span class="text-center leading-tight line-clamp-2 break-words">{{ b.title_bn }}</span>
+            {% endif %}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-semibold text-[#1E1915] truncate font-serif-bn">{{ b.title_bn }} <span class="font-normal text-[#63574B] font-serif-en">· {{ b.title_en }}</span></div>
+            <div class="text-xs text-[#63574B] truncate">{{ b.author_name_en }} · {{ b.author_name_bn }}</div>
+          </div>
+          <div class="text-sm font-bold text-[#7A2822] shrink-0">৳{{ b.price }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if results.authors %}
+    <div class="p-2 bg-[#FAF6EE]/70">
+      <div class="px-2.5 py-1 text-[10px] uppercase tracking-widest text-[#63574B] font-semibold" x-text="$store.ak.t('Authors', 'লেখকবৃন্দ')">Authors</div>
+      {% for a in results.authors %}
+        <a href="/authors/{{ a.slug }}" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[#F2EADF] transition">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-serif-en font-bold text-[#FAF6EE]" style="background-color: {{ a.accent_color }};">{{ a.initials }}</span>
+            <span class="text-sm text-[#1E1915] font-medium">{{ a.name_en }} <span class="text-[#63574B] font-serif-bn">({{ a.name_bn }})</span></span>
+          </div>
+          <span class="text-xs text-[#63574B]">{{ a.book_count }} titles</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <a href="/books?q={{ q | urlencode }}" class="block text-center py-2.5 text-xs font-semibold text-[#7A2822] hover:bg-[#F2EADF] transition">
+    <span x-text="$store.ak.t('See all results for «{{ q }}» →', '«{{ q }}»-এর সব ফলাফল দেখুন →')">See all results for «{{ q }}» →</span>
+  </a>
+</div>
+{% elif q %}
+<div class="bg-[#FFFDF9] border border-[#D8CBB5] rounded-xl shadow-xl p-5 text-center text-sm text-[#63574B]">
+  <span x-text="$store.ak.t('No titles matched «{{ q }}». Try searching by author or subject.', '«{{ q }}» নামে কোনো বই পাওয়া যায়নি। অন্য শব্দে খুঁজে দেখুন।')">No titles matched «{{ q }}».</span>
+</div>
+{% endif %}

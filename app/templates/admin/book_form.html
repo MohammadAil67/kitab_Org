@@ -1,0 +1,156 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}{% if book %}Edit Book{% else %}Add New Book{% endif %} — Curator's Desk{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <a href="{{ admin_path }}" class="text-xs font-semibold text-[#7A2822] hover:underline">← Back to Store Overview</a>
+      <h1 class="font-serif-en text-3xl sm:text-4xl font-bold text-[#1E1915] mt-1">
+        {% if book %}Edit Volume: {{ book.title_en }}{% else %}Catalog a New Book{% endif %}
+      </h1>
+    </div>
+  </div>
+
+  <form
+    method="post"
+    action="{% if book %}{{ admin_path }}/books/{{ book.id }}/edit{% else %}{{ admin_path }}/books/new{% endif %}"
+    enctype="multipart/form-data"
+    class="literary-card rounded-3xl p-6 sm:p-8 space-y-6"
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">English Title *</label>
+        <input type="text" name="title_en" required value="{{ book.title_en if book else '' }}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Bangla Title (বাংলা শিরোনাম) *</label>
+        <input type="text" name="title_bn" required value="{{ book.title_bn if book else '' }}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm font-serif-bn" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Author *</label>
+        <select name="author_id" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm">
+          {% for a in filters.authors %}
+            <option value="{{ a.id }}" {% if book and book.author_id == a.id %}selected{% endif %}>{{ a.name_en }} · {{ a.name_bn }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Subject *</label>
+        <select name="category_id" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm">
+          {% for c in filters.categories %}
+            <option value="{{ c.id }}" {% if book and book.category_id == c.id %}selected{% endif %}>{{ c.name_en }} · {{ c.name_bn }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Publisher *</label>
+        <select name="publisher_id" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm">
+          {% for p in filters.publishers %}
+            <option value="{{ p.id }}" {% if book and book.publisher_id == p.id %}selected{% endif %}>{{ p.name_en }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Sale Price (৳) <span class="font-normal text-[#8A7D6F]">(Optional)</span></label>
+        <input type="number" name="price" min="0" placeholder="No sale (leave blank)" value="{{ book.sale_price if (book and book.sale_price is not none) else '' }}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Original MRP (৳) *</label>
+        <input type="number" name="original_price" required min="1" value="{{ book.original_price if book else 480 }}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Stock *</label>
+        <input type="number" name="stock" required min="0" value="{{ book.stock if book else 20 }}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Pages</label>
+        <input type="number" name="pages" min="1" value="{{ book.pages if book else 224 }}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Language</label>
+        <select name="language" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm">
+          {% for l in ['Bangla', 'English', 'Bilingual'] %}
+            <option value="{{ l }}" {% if book and book.language == l %}selected{% endif %}>{{ l }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Binding</label>
+        <select name="binding" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm">
+          {% for bind in ['Hardcover', 'Paperback'] %}
+            <option value="{{ bind }}" {% if book and book.binding == bind %}selected{% endif %}>{{ bind }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">ISBN</label>
+        <input type="text" name="isbn" value="{{ book.isbn if book else '' }}" placeholder="978-984-..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Edition Year</label>
+        <input type="number" name="publication_year" value="{{ book.publication_year if book else 2026 }}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E3D8C5]">
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Clothbound Cover Palette (if no photo)</label>
+        <select name="cover_palette" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm">
+          {% for key, pal in palettes.items() %}
+            <option value="{{ key }}" {% if book and book.cover_palette == key %}selected{% endif %}>{{ pal.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Upload Custom Cover Image (JPG/PNG/WebP)</label>
+        <input type="file" name="cover_file" accept="image/*" class="w-full text-xs text-[#5C5146] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#1E1915] file:text-[#FAF6EE] file:font-semibold" />
+        <input type="hidden" name="existing_cover_url" value="{{ book.cover_url if book else '' }}" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">Synopsis (English)</label>
+        <textarea name="synopsis_en" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm">{{ book.synopsis_en if book else '' }}</textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#5C5146] mb-1">বই পরিচিতি (Bangla)</label>
+        <textarea name="synopsis_bn" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm font-serif-bn">{{ book.synopsis_bn if book else '' }}</textarea>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-[#5C5146] mb-1">"Look Inside" Sample Excerpt (separate pages with <code class="bg-[#F2EADF] px-1 rounded">---</code>)</label>
+      <textarea name="sample_excerpt" rows="4" placeholder="Paste opening passage here. Separate multiple pages with --- on its own line." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] border border-[#D8CBB5] text-sm font-serif-bn">{{ sample_text }}</textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-5 pt-2 text-xs font-medium text-[#3D342C]">
+      <label class="flex items-center gap-2"><input type="checkbox" name="curator_pick" value="1" {% if book and book.curator_pick %}checked{% endif %} class="accent-[#7A2822]" /> Curator's Pick</label>
+      <label class="flex items-center gap-2"><input type="checkbox" name="is_bestseller" value="1" {% if book and book.is_bestseller %}checked{% endif %} class="accent-[#7A2822]" /> Bestseller</label>
+      <label class="flex items-center gap-2"><input type="checkbox" name="is_new_arrival" value="1" {% if (book and book.is_new_arrival) or (not book) %}checked{% endif %} class="accent-[#7A2822]" /> New Arrival</label>
+      <label class="flex items-center gap-2"><input type="checkbox" name="is_preorder" value="1" {% if book and book.is_preorder %}checked{% endif %} class="accent-[#7A2822]" /> Pre-Order</label>
+      <label class="flex items-center gap-2"><input type="checkbox" name="is_featured" value="1" {% if book and book.is_featured %}checked{% endif %} class="accent-[#7A2822]" /> Hero Book of the Month</label>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-[#E3D8C5]">
+      <a href="{{ admin_path }}" class="px-5 py-2.5 rounded-xl border border-[#D8CBB5] text-xs font-semibold text-[#1E1915]">Cancel</a>
+      <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#7A2822] hover:bg-[#5C1C17] text-[#FAF6EE] text-xs font-semibold shadow-md transition">
+        {% if book %}Save Changes{% else %}Publish to Library{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

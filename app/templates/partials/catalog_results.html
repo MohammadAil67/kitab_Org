@@ -1,0 +1,54 @@
+{% from "partials/book_card.html" import render_book_card %}
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[#E3D8C5]">
+  <p class="text-sm text-[#63574B]">
+    <span x-text="$store.ak.t('Showing', 'প্রদর্শিত হচ্ছে')">Showing</span>
+    <strong class="text-[#1E1915]" x-text="$store.ak.digits({{ books | length }})">{{ books | length }}</strong>
+    <span x-text="$store.ak.t('curated volumes', 'টি নির্বাচিত গ্রন্থ')">curated volumes</span>
+    {% if active_filters.q %}
+      <span class="ml-1">· «<strong>{{ active_filters.q }}</strong>»</span>
+    {% endif %}
+  </p>
+
+  <div class="flex items-center gap-2">
+    <label for="sort-select" class="text-xs uppercase tracking-wider text-[#63574B]" x-text="$store.ak.t('Sort:', 'সাজান:')">Sort:</label>
+    <select
+      id="sort-select"
+      name="sort"
+      form="catalog-filter-form"
+      hx-get="/books/partial"
+      hx-include="#catalog-filter-form"
+      hx-target="#catalog-results"
+      hx-push-url="/books"
+      class="bg-[#FFFDF9] border border-[#D8CBB5] rounded-lg px-3 py-1.5 text-sm text-[#1E1915] focus:outline-none focus:border-[#7A2822]"
+    >
+      <option value="featured" {% if active_filters.sort == 'featured' %}selected{% endif %}>Curator's Featured</option>
+      <option value="rating" {% if active_filters.sort == 'rating' %}selected{% endif %}>Top Rated</option>
+      <option value="discount" {% if active_filters.sort == 'discount' %}selected{% endif %}>Highest Discount</option>
+      <option value="price_asc" {% if active_filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_desc" {% if active_filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+      <option value="newest" {% if active_filters.sort == 'newest' %}selected{% endif %}>Newest Editions</option>
+    </select>
+  </div>
+</div>
+
+{% if books %}
+  <div class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
+    {% for book in books %}
+      {{ render_book_card(book) }}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="literary-card rounded-2xl p-12 text-center">
+    <div class="w-14 h-14 rounded-full bg-[#F2EADF] text-[#7A2822] mx-auto flex items-center justify-center mb-4">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
+      </svg>
+    </div>
+    <h3 class="font-serif-en text-2xl font-semibold text-[#1E1915]" x-text="$store.ak.t('No volumes match these filters', 'এই ফিল্টারে কোনো বই পাওয়া যায়নি')">No volumes match these filters</h3>
+    <p class="text-sm text-[#63574B] mt-2" x-text="$store.ak.t('Try widening your price bracket or clearing a filter to explore our full library.', 'অন্য বিষয় বা মূল্যসীমা বেছে নিয়ে আমাদের সম্পূর্ণ সংগ্রহ দেখুন।')">Try widening your price bracket or clearing a filter.</p>
+    <a href="/books" class="inline-flex items-center gap-2 mt-5 px-5 py-2.5 rounded-lg bg-[#7A2822] text-[#FAF6EE] text-sm font-semibold hover:bg-[#5C1C17] transition">
+      <span x-text="$store.ak.t('Reset All Filters', 'সব ফিল্টার মুছুন')">Reset All Filters</span>
+    </a>
+  </div>
+{% endif %}

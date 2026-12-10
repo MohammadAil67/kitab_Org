@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "partials/book_card.html" import render_book_card %}
+
+{% block title %}{{ author.name_en }} ({{ author.name_bn }}) — Ahle Kitab{% endblock %}
+
+{% block content %}
+<section class="bg-[#1E1915] text-[#FAF6EE] py-14 border-b-4 border-[#7A2822]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
+    <div class="w-24 h-24 rounded-full shrink-0 flex items-center justify-center font-serif-en text-4xl font-bold text-[#FAF6EE] border-2 border-[#DFBC75]" style="background-color: {{ author.accent_color }};">
+      {{ author.initials }}
+    </div>
+    <div class="max-w-3xl">
+      <a href="/authors" class="text-xs text-[#DFBC75] hover:underline">← <span x-text="$store.ak.t('All Authors', 'সকল লেখক')">All Authors</span></a>
+      <h1 class="font-serif-bn text-3xl sm:text-4xl font-bold mt-2">{{ author.name_bn }} <span class="font-serif-en italic font-normal text-[#DFBC75]">· {{ author.name_en }}</span></h1>
+      <div class="text-xs uppercase tracking-[0.2em] text-[#DFBC75]/80 mt-1">{{ author.era_or_tag }}</div>
+      <p class="text-sm sm:text-base text-[#DDD1BE] mt-3 leading-relaxed" x-text="$store.ak.t({{ author.bio_en | tojson }}, {{ author.bio_bn | tojson }})">{{ author.bio_en }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <h2 class="font-serif-en text-2xl font-bold text-[#1E1915] mb-7">
+    <span x-text="$store.ak.t('Works Available at Ahle Kitab', 'আহলে কিতাবে প্রাপ্ত বইসমূহ')">Works Available at Ahle Kitab</span>
+    <span class="text-base font-normal text-[#63574B] ml-2">({{ author.books | length }})</span>
+  </h2>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+    {% for book in author.books %}
+      {{ render_book_card(book) }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
