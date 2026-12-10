@@ -36,7 +36,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Ahle Kitab · আহলে কিতাব",
+    title="Dishari · দিশারী",
     description="Warm Literary Bangla & English Online Bookstore",
     lifespan=lifespan,
 )
