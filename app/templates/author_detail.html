@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "partials/book_card.html" import render_book_card %}
 
-{% block title %}{{ author.name_en }} ({{ author.name_bn }}) — Ahle Kitab{% endblock %}
+{% block title %}{{ author.name_en }} ({{ author.name_bn }}) — Dishari · দিশারী{% endblock %}
 
 {% block content %}
 <section class="bg-[#1E1915] text-[#FAF6EE] py-14 border-b-4 border-[#7A2822]">
@@ -20,7 +20,7 @@
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
   <h2 class="font-serif-en text-2xl font-bold text-[#1E1915] mb-7">
-    <span x-text="$store.ak.t('Works Available at Ahle Kitab', 'আহলে কিতাবে প্রাপ্ত বইসমূহ')">Works Available at Ahle Kitab</span>
+    <span x-text="$store.ak.t('Works Available at Dishari · দিশারী', 'দিশারীে প্রাপ্ত বইসমূহ')">Works Available at Dishari · দিশারী</span>
     <span class="text-base font-normal text-[#63574B] ml-2">({{ author.books | length }})</span>
   </h2>
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Ahle Kitab — Alpine.js Client State (Book Bag, Wishlist, Reader, Language)
+   Dishari · দিশারী — Alpine.js Client State (Book Bag, Wishlist, Reader, Language)
    ========================================================================== */
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];

@@ -7,7 +7,7 @@ from app.seed import seed_database
 
 if __name__ == "__main__":
     seed_database()
-    print("\n  ✦ Ahle Kitab (আহলে কিতাব) Storefront: http://127.0.0.1:8000")
+    print("\n  ✦ Dishari · দিশারী Storefront: http://127.0.0.1:8000")
     print(f"  ✦ Private Curator's Desk:             http://127.0.0.1:8000{ADMIN_PATH}/login")
     if not has_any_admin():
         print("  ! No admin account created yet. Create one via:")

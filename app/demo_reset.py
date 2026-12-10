@@ -1,4 +1,4 @@
-"""Reset Ahle Kitab to a clean, polished showcase state before a client demo.
+"""Reset Dishari · দিশারী to a clean, polished showcase state before a client demo.
 
 Preserves existing `admin_users` accounts so you don't need to re-create your login,
 re-seeds the 16 curated Bangla & English books (with both sale and MRP-only editions),
@@ -153,7 +153,7 @@ def reset_for_demo() -> None:
     seed_database()
     seed_demo_orders_if_empty()
 
-    print("\n  ✦ Ahle Kitab reset to clean Client Demo state!")
+    print("\n  ✦ Dishari · দিশারী reset to clean Client Demo state!")
     print("  ✦ Catalog: 16 curated Bangla & English titles (14 discounted + 2 regular MRP)")
     print("  ✦ Demo Orders:")
     print("      • AK-DEMO-1001 | Phone: 01711000001 | Status: Shipped  (great for /track-order)")

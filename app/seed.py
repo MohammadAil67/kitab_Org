@@ -176,8 +176,8 @@ AUTHORS = [
 PUBLISHERS = [
     (
         "ahle-kitab-editions",
-        "Ahle Kitab Editions",
-        "আহলে কিতাব প্রকাশন",
+        "Dishari · দিশারী Editions",
+        "দিশারী প্রকাশন",
         "Dhaka",
         2021,
         "Fine clothbound and archival-paper editions crafted for devoted collectors.",
@@ -1004,4 +1004,4 @@ def seed_database() -> None:
 
 if __name__ == "__main__":
     seed_database()
-    print("Ahle Kitab database seeded successfully.")
+    print("Dishari · দিশারী database seeded successfully.")

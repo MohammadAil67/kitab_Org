@@ -1,4 +1,4 @@
-# One-command live demo launcher for Ahle Kitab (Storefront + optional instant HTTPS Cloudflare Tunnel)
+# One-command live demo launcher for Dishari · দিশারী (Storefront + optional instant HTTPS Cloudflare Tunnel)
 param(
     [switch]$ResetDemo
 )
@@ -14,7 +14,7 @@ if ($ResetDemo) {
 $cloudflared = Get-Command cloudflared -ErrorAction SilentlyContinue
 
 if ($cloudflared) {
-    Write-Host "`nStarting Ahle Kitab on http://127.0.0.1:8000 ..." -ForegroundColor Green
+    Write-Host "`nStarting Dishari · দিশারী on http://127.0.0.1:8000 ..." -ForegroundColor Green
     $server = Start-Process -FilePath ".\.venv\Scripts\python.exe" -ArgumentList "run.py" -PassThru -NoNewWindow
     Start-Sleep -Seconds 2
     Write-Host "`nOpening instant public HTTPS demo link (share the https://*.trycloudflare.com URL with your client)..." -ForegroundColor Cyan

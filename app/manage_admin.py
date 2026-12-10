@@ -1,4 +1,4 @@
-"""CLI helper for managing Ahle Kitab admin accounts safely from the terminal.
+"""CLI helper for managing Dishari · দিশারী admin accounts safely from the terminal.
 
 Examples:
     .\\.venv\\Scripts\\python -m app.manage_admin create-owner
@@ -85,7 +85,7 @@ def cmd_unlock(args: argparse.Namespace) -> None:
 
 def main() -> None:
     init_db()
-    parser = argparse.ArgumentParser(description="Ahle Kitab Admin Account Manager")
+    parser = argparse.ArgumentParser(description="Dishari · দিশারী Admin Account Manager")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_create = sub.add_parser("create-owner", help="Create an admin account")
